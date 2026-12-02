@@ -47,7 +47,7 @@
   .curve { fill: none; stroke: var(--ink); stroke-width: .7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s cubic-bezier(.5, 0, .2, 1) .25s forwards; }
   .end { fill: var(--go); opacity: 0; animation: show .4s ease 2.75s forwards; }
   .halo { fill: var(--go); opacity: 0; transform-box: fill-box; transform-origin: center; animation: halo 2.4s ease-out 3.1s infinite; }
-  .label { font: 500 2.7px "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; fill: var(--muted); }
+  .label { font: 750 2.4px Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; fill: var(--muted); }
   .label.now { fill: var(--ink); }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes show { to { opacity: 1; } }
