@@ -78,7 +78,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="eyebrow">{t.home.eyebrow}</p>
-      <h1 id="hero-title"><RevealText text={t.home.heroLine1} /> <span class="serif-accent"><RevealText text="&" start={1} /></span><br /><span class="serif-accent"><RevealText text={t.home.heroLine2} start={2} /></span></h1>
+      <h1 id="hero-title"><RevealText text={t.home.heroLine1} /><br /><span class="serif-accent"><RevealText text={`& ${t.home.heroLine2}`} start={1} /></span></h1>
       <p class="hero-note">{t.home.heroNote}</p>
     </div>
 
@@ -323,7 +323,7 @@
     main { padding: 8px 18px 0; }
     .hero, .journal { gap: 8px; }
     .hero-copy { min-height: 410px; padding: 26px 0; }
-    h1 { font-size: clamp(62px, 20vw, 92px); }
+    h1 { font-size: clamp(40px, 14.5vw, 92px); }
     .hero-note { margin-left: 24%; }
     .profile { grid-template-columns: 1fr; padding: 12px; }
     .profile :global(.profile-photo) { height: 380px; min-height: 0; }
@@ -333,6 +333,11 @@
     .post-list a { padding: 18px 16px; grid-template-columns: 28px 1fr auto; gap: 8px; }
     footer { margin: 8px 18px 0; padding: 28px 0; grid-template-columns: 1fr; text-align: center; }
     .copyright { justify-self: center; }
+  }
+  @media (max-width: 420px) {
+    .header-links { gap: 10px; }
+    .header-links span { display: none; }
+    .header-links :global(.controls) { gap: 6px; }
   }
   @media (prefers-reduced-motion: reduce) { :global(html) { scroll-behavior: auto; } }
 </style>

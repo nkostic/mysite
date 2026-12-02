@@ -1,4 +1,4 @@
-# Nenad Kostic — Code & Outside
+# Nenad Kostic — Developer & Adventurer
 
 A static Svelte 5 developer journal with a monochrome editorial design, recent writing, full-text article search, and social links.
 

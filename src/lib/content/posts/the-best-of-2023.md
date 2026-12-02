@@ -50,9 +50,7 @@ Shallow routing can improve interfaces such as mobile dialogs because it updates
 
 ## Vite 5
 
-<div style="display: flex; justify-content: center;">
-  <img src="/rundown2023/vite.png" alt="Vite logo" width="50%">
-</div>
+<img src="/rundown2023/vite.png" alt="Vite logo">
 
 Vite is fast, simple to configure, and useful across many JavaScript projects. Version 5 added Rollup 4, improved TypeScript support, and tightened error handling.
 

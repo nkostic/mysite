@@ -50,9 +50,7 @@ Plitko rutiranje može da unapredi interfejse poput dijaloga na mobilnim uređaj
 
 ## Vite 5
 
-<div style="display: flex; justify-content: center;">
-  <img src="/rundown2023/vite.png" alt="Vite logo" width="50%">
-</div>
+<img src="/rundown2023/vite.png" alt="Vite logo">
 
 Vite je brz, jednostavan za podešavanje i koristan u mnogim JavaScript projektima. Verzija 5 donela je Rollup 4, bolju podršku za TypeScript i strože rukovanje greškama.
 
