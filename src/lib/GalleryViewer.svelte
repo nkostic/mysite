@@ -24,7 +24,11 @@
   // Open and close the native dialog from the shared state.
   $effect(() => {
     if (!dialog) return;
-    if (gallery.open && !dialog.open) dialog.showModal();
+    if (gallery.open && !dialog.open) {
+      dialog.showModal();
+      // Start on the dialog itself (announced by its label) instead of the first toolbar button.
+      dialog.focus();
+    }
     if (!gallery.open && dialog.open) dialog.close();
   });
 
@@ -231,12 +235,15 @@
 <dialog
   bind:this={dialog}
   class="viewer"
+  tabindex="-1"
   aria-label={t.viewer}
   onclose={onClose}
   aria-describedby="gallery-hint"
   onkeydown={onKeydown}
 >
   {#if item}
+    <!-- the current photo, blurred, fills the space around it -->
+    {#key item.src}<div class="ambient" aria-hidden="true" style:background-image={`url("${item.thumb ?? item.src}")`}></div>{/key}
     <p id="gallery-hint" class="sr-only">{t.hint}</p>
     <header class="bar">
       <p class="counter" aria-live="polite">{#if total > 1}<span class="sr-only">{t.counter(gallery.index + 1, total)}</span><span aria-hidden="true">{gallery.index + 1} / {total}</span>{/if}</p>
@@ -301,11 +308,13 @@
 <style>
   .viewer {
     width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
-    background: #0b0b0b; color: #f5f4ef; overflow: hidden;
+    background: #030405; color: #fbfbf6; overflow: hidden; outline: none; isolation: isolate;
     font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
   .viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: fade .18s ease-out; }
-  .viewer::backdrop { background: rgba(0, 0, 0, .9); }
+  .viewer::backdrop { background: rgba(3, 4, 5, .92); }
+  .ambient { position: absolute; inset: -12%; z-index: -1; background: center / cover no-repeat; filter: blur(56px) saturate(1.25) brightness(.38); transform: scale(1.1); animation: ambient-in .5s ease both; pointer-events: none; }
+  .bar, .foot { position: relative; background: linear-gradient(rgba(3, 4, 5, .55), rgba(3, 4, 5, .55)); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
   .counter { margin: 0; min-width: 4.5em; }
   .tools { display: flex; align-items: center; gap: 8px; }
@@ -319,31 +328,39 @@
   .stage { position: relative; min-height: 0; overflow: hidden; display: grid; place-items: center; touch-action: none; cursor: zoom-in; user-select: none; -webkit-user-select: none; }
   .stage.zoomed { cursor: grab; }
   .stage.dragging { cursor: grabbing; }
-  .stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; opacity: 0; transform-origin: center; transition: opacity .2s ease; will-change: transform; -webkit-user-drag: none; }
-  .stage img.loaded { opacity: 1; }
+  /* absolutely centred inside the stage, so a large photo always fits between the toolbar and thumbnails */
+  .stage img { position: absolute; inset: clamp(8px, 2.5vh, 28px) clamp(8px, 2vw, 28px); margin: auto; max-width: calc(100% - 2 * clamp(8px, 2vw, 28px)); max-height: calc(100% - 2 * clamp(8px, 2.5vh, 28px)); width: auto; height: auto; object-fit: contain; opacity: 0; transform-origin: center; transition: opacity .28s ease; will-change: transform; -webkit-user-drag: none; box-shadow: 0 24px 80px rgba(0, 0, 0, .55); }
+  .stage img.loaded { opacity: 1; animation: settle .45s cubic-bezier(.2, .7, .2, 1); }
   .stage.dragging img { transition: none; }
   .status { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .14em; }
-  .nav { position: absolute; top: 50%; width: 52px; height: 52px; margin-top: -26px; font-size: 22px; background: rgba(11, 11, 11, .55); }
+  .nav { position: absolute; top: 50%; z-index: 1; width: 52px; height: 52px; margin-top: -26px; font-size: 22px; border-radius: 50%; background: rgba(3, 4, 5, .5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .prev { left: max(12px, env(safe-area-inset-left)); }
   .next { right: max(12px, env(safe-area-inset-right)); }
   .foot { padding: 12px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: grid; gap: 12px; justify-items: center; }
   .caption { max-width: min(720px, 100%); margin: 0; max-height: 5.6em; overflow-y: auto; text-align: center; font-size: 14px; line-height: 1.4; color: #d7d6d0; }
   .thumbs { display: flex; gap: 6px; max-width: 100%; margin: 0; padding: 2px; list-style: none; overflow-x: auto; }
-  .thumbs button { width: 56px; height: 56px; padding: 0; flex: none; opacity: .6; overflow: hidden; }
+  .thumbs button { width: 56px; height: 56px; padding: 0; flex: none; opacity: .5; overflow: hidden; transition: opacity .2s ease, transform .2s ease; }
+  .thumbs button:hover { opacity: .85; }
   .thumbs button[aria-current="true"] { opacity: 1; border-color: #f5f4ef; outline: 2px solid #f5f4ef; outline-offset: 1px; }
   .thumbs img { width: 100%; height: 100%; display: block; object-fit: cover; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes settle { from { scale: .985; } }
+  @keyframes ambient-in { from { opacity: 0; } }
   @media (max-width: 680px) {
     .tools a { display: none; }
     .nav { display: none; }
+    .thumbs button { width: 48px; height: 48px; }
   }
-  @media (hover: none) { .nav { display: none; } }
+  /* touch screens zoom with pinch and double tap, so the zoom buttons step aside */
+  @media (hover: none) { .nav { display: none; } .tools button:not(.close) { display: none; } }
   @media (prefers-reduced-motion: reduce) {
     .viewer[open] { animation: none; }
     .stage img { transition: none; }
+    .stage img.loaded, .ambient { animation: none; }
   }
   @media (forced-colors: active) {
     .viewer { background: Canvas; color: CanvasText; }
+    .ambient { display: none; }
     button, .tools a { border-color: CanvasText; }
     .thumbs button[aria-current="true"] { outline-color: Highlight; }
   }

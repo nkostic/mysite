@@ -9,6 +9,8 @@
     width,
     height,
     eager = false,
+    fill = false,
+    label,
   }: {
     src: string;
     href?: string;
@@ -18,15 +20,19 @@
     width?: number;
     height?: number;
     eager?: boolean;
+    /** Fill the parent box (grid tiles) instead of sizing from the image's aspect ratio. */
+    fill?: boolean;
+    /** Accessible name for the link; defaults to "Open image: <alt>". */
+    label?: string;
   } = $props();
 
   let loaded = $state(false);
   let failed = $state(false);
 </script>
 
-<div class="media" class:loaded class:failed style:aspect-ratio={width && height ? `${width} / ${height}` : undefined}>
+<div class="media" class:fill class:loaded class:failed style:aspect-ratio={!fill && width && height ? `${width} / ${height}` : undefined}>
   {#if !failed}
-    <a {href} data-full={href} target="_blank" rel="noreferrer" aria-label={i18n.t.gallery.openImage(alt)}>
+    <a {href} data-full={href} target="_blank" rel="noreferrer" aria-label={label ?? i18n.t.gallery.openImage(alt)}>
       <img
         {src}
         {alt}
@@ -49,6 +55,7 @@
 
 <style>
   .media { position: relative; min-width: 0; min-height: clamp(240px, 42vw, 620px); overflow: hidden; background: var(--surface-alt); }
+  .media.fill { width: 100%; height: 100%; min-height: 0; }
   a { width: 100%; height: 100%; display: block; }
   img { width: 100%; height: 100%; max-height: 760px; display: block; object-fit: cover; opacity: 0; transition: opacity .22s ease; }
   .loaded img { opacity: 1; }

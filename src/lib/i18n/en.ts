@@ -138,6 +138,9 @@ export const en = {
   },
   gallery: {
     openImage: (alt: string) => (alt ? `Open image: ${alt}` : "Open image"),
+    openImageAt: (index: number, total: number, alt: string) => `Open image ${index} of ${total}${alt ? `: ${alt}` : ""}`,
+    photos: (count: number) => `${count} ${count === 1 ? "photo" : "photos"}`,
+    viewAll: "View all",
     viewer: "Image viewer",
     close: "Close",
     previous: "Previous image",

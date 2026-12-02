@@ -3,10 +3,10 @@
   import type { Agent } from "@atproto/api";
   import type { BrowserOAuthClient, OAuthSession } from "@atproto/oauth-client-browser";
   import AtprotoComposer from "$lib/AtprotoComposer.svelte";
-  import BlueskyProfileTile from "$lib/BlueskyProfileTile.svelte";
   import BlueskyMark from "$lib/BlueskyMark.svelte";
   import ImageWithLoader from "$lib/ImageWithLoader.svelte";
   import { galleryImages } from "$lib/gallery.svelte";
+  import { i18n } from "$lib/i18n/state.svelte";
   import ThemeToggle from "$lib/ThemeToggle.svelte";
   import LikesPopover from "$lib/LikesPopover.svelte";
   import { fetchBlueskyThread, type BlueskyPost, type BlueskyReply } from "$lib/bluesky";
@@ -159,6 +159,7 @@
       loadError = error instanceof Error ? error.message : "This Bluesky post is temporarily unavailable.";
     }
   });
+  let galleryList: HTMLUListElement | undefined;
 </script>
 
 <svelte:head>
@@ -188,22 +189,39 @@
         <p class="text">{post.text}</p>
       </header>
 
-      {#if post.images.length}
-        <div class:single={post.images.length === 1} class="gallery" use:galleryImages>
-          {#each post.images as image, index}
-            <ImageWithLoader
-              src={image.fullsize}
-              alt={image.alt || `Photo ${index + 1} of ${post.images.length} shared by ${post.author.displayName}`}
-              caption={image.alt}
-              width={image.width}
-              height={image.height}
-              eager={index === 0}
-            />
-          {/each}
-          {#if post.images.length > 1 && post.images.length % 2 === 1}
-            <BlueskyProfileTile handle={post.author.handle} displayName={post.author.displayName} />
-          {/if}
-        </div>
+      {#if post.images.length === 1}
+        {@const image = post.images[0]}
+        <figure class="photo-single" use:galleryImages style:--ratio={image.width && image.height ? image.width / image.height : 4 / 3}>
+          <ImageWithLoader fill src={image.fullsize} alt={image.alt || `Photo shared by ${post.author.displayName}`} caption={image.alt} eager />
+        </figure>
+      {:else if post.images.length}
+        {@const total = post.images.length}
+        {@const cells = total >= 5 ? total + 3 : total}
+        {@const spanWide = total >= 5 && cells % 4 ? 5 - (cells % 4) : 1}
+        {@const spanNarrow = total >= 5 && cells % 3 ? 4 - (cells % 3) : 1}
+        <section class="photos" aria-label={i18n.t.gallery.photos(total)}>
+          <ul class="gallery" class:many={total >= 5} class:three={total === 3} bind:this={galleryList} use:galleryImages>
+            {#each post.images as image, index}
+              <!-- the last photo stretches across any empty cells left on the final row -->
+              <li class:feature={total >= 5 && index === 0} class:last={index === total - 1} style:--i={index} style:--span-wide={spanWide} style:--span-narrow={spanNarrow}>
+                <ImageWithLoader
+                  fill
+                  src={image.thumb || image.fullsize}
+                  href={image.fullsize}
+                  alt={image.alt || `Photo ${index + 1} of ${total} shared by ${post.author.displayName}`}
+                  label={i18n.t.gallery.openImageAt(index + 1, total, image.alt)}
+                  caption={image.alt}
+                  eager={index < 4}
+                />
+                <span class="tile-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              </li>
+            {/each}
+          </ul>
+          <div class="photos-bar">
+            <span>{i18n.t.gallery.photos(total)}</span>
+            <button type="button" onclick={() => galleryList?.querySelector<HTMLElement>("a[data-full]")?.click()}>{i18n.t.gallery.viewAll} <span aria-hidden="true">↗</span></button>
+          </div>
+        </section>
       {/if}
 
       {#if post.video}
@@ -311,8 +329,31 @@
   .post-header { padding: clamp(28px, 6vw, 72px); }
   .meta { margin: 0 0 34px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
   .text { max-width: 960px; margin: 0; white-space: pre-wrap; font-size: clamp(32px, 5vw, 68px); line-height: 1.03; letter-spacing: -.05em; font-weight: 700; }
-  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; border-top: 2px solid; background: #0b0b0b; }
-  .gallery.single { grid-template-columns: 1fr; }
+  /* One photo: shown whole at its own shape, never taller than most of the screen. */
+  .photo-single { margin: 0; padding: clamp(12px, 2vw, 20px); border-top: 2px solid; background: var(--surface-alt); }
+  .photo-single :global(.media) { width: min(100%, calc(min(78vh, 900px) * var(--ratio))); aspect-ratio: var(--ratio); margin: 0 auto; }
+  .photo-single :global(img) { object-fit: contain; max-height: none; }
+
+  /* Several photos: a compact grid of thumbnails; the viewer shows them full size. */
+  .photos { border-top: 2px solid; background: var(--surface-alt); }
+  .gallery { --cols: 2; margin: 0; padding: clamp(12px, 2vw, 20px); list-style: none; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; }
+  .gallery li { position: relative; min-width: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--chip); animation: tile-in .6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 45ms); }
+  .gallery.many { --cols: 4; }
+  .gallery.many li { aspect-ratio: 1; }
+  .gallery.three { --cols: 3; }
+  .gallery li.feature { grid-column: span 2; grid-row: span 2; }
+  .gallery.many li.last { grid-column: span var(--span-wide); aspect-ratio: var(--span-wide) / 1; }
+  .gallery :global(img) { max-height: none; transition: opacity .22s ease, transform .6s cubic-bezier(.2, .7, .2, 1), filter .3s ease; }
+  .gallery li:hover :global(img) { transform: scale(1.045); }
+  .gallery li:has(:global(a:focus-visible)) :global(img) { transform: scale(1.045); }
+  .gallery :global(a:focus-visible) { outline: 3px solid var(--accent) !important; outline-offset: -3px !important; }
+  .tile-index { position: absolute; left: 8px; bottom: 8px; padding: 3px 6px; background: rgba(3, 4, 5, .62); color: #fbfbf6; font-size: 9px; font-weight: 750; letter-spacing: .14em; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease; }
+  .gallery li:hover .tile-index, .gallery li:has(:global(a:focus-visible)) .tile-index { opacity: 1; transform: none; }
+  .photos-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(12px, 2vw, 20px) clamp(12px, 2vw, 18px); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+  .photos-bar button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  @keyframes tile-in { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) { .gallery li { animation: none; } .gallery :global(img) { transition: opacity .22s ease; } .gallery li:hover :global(img) { transform: none; } }
+  @media (hover: none) { .tile-index { opacity: 1; transform: none; } }
   .external-card { margin: 0; padding: 24px; border-top: 2px solid; display: grid; grid-template-columns: minmax(120px, 240px) 1fr; gap: 24px; align-items: center; text-decoration: none; }
   .external-card:hover { background: var(--ink); color: var(--on-ink); }
   .external-card img { width: 100%; aspect-ratio: 1.91 / 1; object-fit: cover; border: 1px solid currentColor; }
@@ -337,8 +378,8 @@
   .reply header strong { font-size: 14px; }
   .reply header small, .reply-counts { color: var(--muted-strong); font-size: 11px; }
   .reply > p { margin: 18px 0; max-width: 760px; white-space: pre-wrap; font-size: 18px; line-height: 1.5; }
-  .reply-images { display: flex; gap: 8px; margin: 18px 0; overflow-x: auto; }
-  .reply-images img { width: min(220px, 70vw); height: 160px; object-fit: cover; }
+  .reply-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 150px)); gap: 6px; margin: 18px 0; }
+  .reply-images img { width: 100%; height: auto; aspect-ratio: 1; display: block; object-fit: cover; }
   .reply-counts { display: flex; gap: 18px; }
   footer { padding: 28px; border-top: 2px solid; }
   footer a, .status a { font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; text-underline-offset: 4px; }
@@ -347,7 +388,9 @@
     .site-header { min-height: 72px; padding: 0 18px; grid-template-columns: 1fr 1fr; }
     .site-header p { display: none; }
     main { width: calc(100% - 36px); padding: 36px 0 60px; }
-    .gallery { grid-template-columns: 1fr; }
+    .gallery.many { --cols: 3; }
+    .gallery.many li.last { grid-column: span var(--span-narrow); aspect-ratio: var(--span-narrow) / 1; }
+    .gallery { gap: 4px; }
     .external-card { grid-template-columns: 1fr; }
     .replies > li { padding-left: calc(min(var(--reply-depth), 3) * 14px); }
     .reply { padding: 22px 18px; }

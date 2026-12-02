@@ -147,6 +147,12 @@ export const sr: Messages = {
   },
   gallery: {
     openImage: (alt: string) => (alt ? `Otvori sliku: ${alt}` : "Otvori sliku"),
+    openImageAt: (index: number, total: number, alt: string) => `Otvori sliku ${index} od ${total}${alt ? `: ${alt}` : ""}`,
+    photos: (count: number) => {
+      const category = pluralRules.select(count);
+      return `${count} ${category === "one" ? "fotografija" : category === "few" ? "fotografije" : "fotografija"}`;
+    },
+    viewAll: "Pogledaj sve",
     viewer: "Pregled slika",
     close: "Zatvori",
     previous: "Prethodna slika",
