@@ -7,7 +7,7 @@
   import { articleEntries, fetchBlueskyPosts, sortJournalEntries, type BlueskyPost, type JournalEntry } from "$lib/bluesky";
   import { i18n } from "$lib/i18n/state.svelte";
   import { getPosts, hasArchive } from "$lib/posts";
-  import { localSearch, searchPosts } from "$lib/search";
+  import { searchArticles } from "$lib/search";
   import { siteConfig } from "$lib/site-config";
 
   const locale = i18n.locale;
@@ -18,7 +18,6 @@
   let blueskyPosts: BlueskyPost[] = [];
   let results: JournalEntry[] = articleEntries(posts);
   let searching = false;
-  let searchError = "";
   let timer: ReturnType<typeof setTimeout>;
   let searchInput: HTMLInputElement;
 
@@ -48,20 +47,15 @@
 
   function queueSearch() {
     clearTimeout(timer);
-    searchError = "";
     searching = true;
+    const value = query;
     timer = setTimeout(async () => {
-      const term = query.trim().toLowerCase();
-      try {
-        const articles = term ? await searchPosts(locale, query, 50) : posts;
-        results = sortJournalEntries([...articleEntries(articles), ...matchingSocial(term)]);
-      } catch {
-        results = sortJournalEntries([...articleEntries(localSearch(locale, query)), ...matchingSocial(term)]);
-        searchError = t.common.searchUnavailable;
-      } finally {
-        searching = false;
-      }
-    }, 180);
+      const term = value.trim().toLowerCase();
+      const articles = await searchArticles(locale, value);
+      if (value !== query) return;   // a newer search has started
+      results = term ? [...articleEntries(articles), ...matchingSocial(term)] : sortJournalEntries([...articleEntries(articles), ...matchingSocial(term)]);
+      searching = false;
+    }, 120);
   }
 </script>
 
@@ -81,9 +75,7 @@
     <div class="search-row">
       <span aria-hidden="true">⌕</span>
       <input id="journal-search" bind:this={searchInput} type="search" placeholder={t.common.searchPlaceholder} bind:value={query} oninput={queueSearch} autocomplete="off" aria-keyshortcuts="Meta+K Control+K" />
-      <span class="provider">{t.journal.provider}</span>
     </div>
-    {#if searchError}<p class="search-error">{searchError} {t.journal.localFallback}</p>{/if}
   </header>
 
   <p class="sr-only" aria-live="polite">{searching ? t.common.searching : t.journal.notesFound(results.length)}</p>
@@ -124,15 +116,14 @@
   .back { text-decoration: none; }
   main { padding: 16px 48px 80px; }
   .intro { display: grid; grid-template-columns: .4fr 1.1fr .85fr; gap: 28px; align-items: end; padding: 60px 28px 50px 0; }
-  .eyebrow, label, .meta, .provider { text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+  .eyebrow, label, .meta { text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
   .eyebrow { align-self: start; margin: 0; }
   h1 { margin: 0; font-size: clamp(72px, 10vw, 150px); line-height: .78; letter-spacing: -.085em; text-transform: uppercase; }
   label { display: block; margin-bottom: 12px; }
-  .search-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; border-bottom: 2px solid; }
+  .search-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; border-bottom: 2px solid; }
   .search-row > span:first-child { font-size: 28px; }
   input { min-width: 0; padding: 14px 0; border: 0; background: transparent; font: inherit; font-size: 20px; }
   input::placeholder { color: var(--muted); opacity: 1; }
-  .search-error { font-size: 12px; color: var(--danger); }
   .post-list { margin: 0; padding: 0; border: 2px solid; list-style: none; }
   .post-list li + li { border-top: 2px solid; }
   .post-list a { min-height: 150px; display: grid; grid-template-columns: 60px 1fr auto; gap: 24px; align-items: center; padding: 26px 30px; text-decoration: none; transition: background .16s, color .16s; }

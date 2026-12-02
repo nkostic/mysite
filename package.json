@@ -11,7 +11,6 @@
     "build": "vite build",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && pnpm run lexicons:check",
     "lexicons:check": "node scripts/validate-lexicons.mjs",
-    "search:index": "node scripts/index-algolia.mjs",
     "preview": "vite preview",
     "deploy": "pnpm run build && wrangler deploy"
   },

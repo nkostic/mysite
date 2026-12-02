@@ -8,7 +8,7 @@
   import { articleEntries, fetchBlueskyPosts, sortJournalEntries, type JournalEntry } from "$lib/bluesky";
   import { i18n } from "$lib/i18n/state.svelte";
   import { getPosts, type Post } from "$lib/posts";
-  import { localSearch, searchPosts } from "$lib/search";
+  import { searchArticles } from "$lib/search";
   import { siteConfig } from "$lib/site-config";
 
   const locale = i18n.locale;
@@ -19,7 +19,6 @@
   let query = "";
   let results: Post[] = [];
   let searching = false;
-  let searchError = "";
   let timer: ReturnType<typeof setTimeout>;
   let searchInput: HTMLInputElement;
 
@@ -46,7 +45,6 @@
 
   function queueSearch() {
     clearTimeout(timer);
-    searchError = "";
     if (!query.trim()) {
       results = [];
       searching = false;
@@ -54,16 +52,13 @@
     }
 
     searching = true;
+    const value = query;
     timer = setTimeout(async () => {
-      try {
-        results = (await searchPosts(locale, query, 6)).slice(0, 6);
-      } catch {
-        results = localSearch(locale, query);
-        searchError = t.common.searchUnavailable;
-      } finally {
-        searching = false;
-      }
-    }, 180);
+      const found = (await searchArticles(locale, value)).slice(0, 6);
+      if (value !== query) return;   // a newer search has started
+      results = found;
+      searching = false;
+    }, 120);
   }
 </script>
 
@@ -135,9 +130,6 @@
           </ul>
         {:else if query.trim()}
           <p class="search-status">{t.home.noResults(query)}</p>
-        {/if}
-        {#if searchError}
-          <p class="search-error">{searchError} {t.home.localFallback}</p>
         {/if}
       </div>
     </div>
@@ -295,8 +287,7 @@
   .search-results li + li { border-top: 1px solid var(--on-panel-line); }
   .search-results a { padding: 10px 0; display: flex; justify-content: space-between; text-decoration: none; }
   .search-results a:hover span:first-child { text-decoration: underline; text-underline-offset: 4px; }
-  .search-status, .search-error { color: var(--on-panel-muted); font-size: 13px; }
-  .search-error { color: var(--danger-on-panel); }
+  .search-status { color: var(--on-panel-muted); font-size: 13px; }
 
   .posts-panel { border: 2px solid var(--ink); }
   .section-heading { min-height: 84px; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid; }

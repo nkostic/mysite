@@ -19,3 +19,7 @@ Serve English from the existing URLs and Serbian (Latin script) under `/sr/`, us
 ## 2026-11-18 | Cloudflare Workers static assets for hosting
 
 The live site already runs on Cloudflare under `nenadkostic.com/*`. Replace the legacy Workers Sites setup (KV bucket, Node 14 workflow) with a static assets Worker and a pnpm-based GitHub Actions workflow. Legacy `/blog/<slug>` and `/<slug>` URLs get real 301 redirects from `public/_redirects`.
+
+## 2026-12-02 | Local full-text search instead of Algolia
+
+Algolia never had credentials, so every search already used the local index while the UI said "Algolia". Algolia is removed: the client, the indexing script, the environment example and the labels. Search now runs in the browser over titles, summaries, tags and the full article text, which is loaded on first search. It ignores case and Serbian diacritics. Algolia can come back from git history if the archive grows large.

@@ -1,42 +1,55 @@
 import type { Locale } from "$lib/i18n";
 import { getPosts, type Post } from "$lib/posts";
 
-const appId = import.meta.env.PUBLIC_ALGOLIA_APP_ID as string | undefined;
-const searchKey = import.meta.env.PUBLIC_ALGOLIA_SEARCH_KEY as string | undefined;
-const indexName = import.meta.env.PUBLIC_ALGOLIA_INDEX_NAME as string | undefined;
+// Full-text search in the browser. Article text is only downloaded the first time someone searches.
+const sources = import.meta.glob("./content/posts/*.md", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;
+const bodies = new Map<Locale, Promise<Map<string, string>>>();
 
-export const algoliaReady = Boolean(appId && searchKey && indexName);
+/** Lowercase and strip accents, so "Calgary" matches "calgary" and "c" matches "č", "ć". */
+const fold = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/gu, "").replace(/đ/gu, "d");
 
-/** English keeps the original index name. Other locales use a `_<locale>` suffix (see scripts/index-algolia.mjs). */
-export const algoliaIndexFor = (base: string, locale: Locale) => (locale === "en" ? base : `${base}_${locale}`);
-
-/** Matches the title, summary, or tags of the locale's articles. An empty query returns every article. */
-export function localSearch(locale: Locale, value: string): Post[] {
-  const term = value.trim().toLowerCase();
-  const posts = getPosts(locale);
-  if (!term) return posts;
-  return posts.filter((post) => [post.title, post.summary, ...post.tags].some((field) => field.toLowerCase().includes(term)));
+function toText(markdown: string) {
+  return markdown
+    .replace(/^---[\s\S]*?---/u, " ")
+    .replace(/<script[\s\S]*?<\/script>/gu, " ")
+    .replace(/<style[\s\S]*?<\/style>/gu, " ")
+    .replace(/<[^>]+>/gu, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/gu, "$1")
+    .replace(/[#*_`>|]/gu, " ")
+    .replace(/\s+/gu, " ");
 }
 
-/** Searches Algolia when configured and maps hits back to the locale's local article metadata. */
-export async function searchPosts(locale: Locale, value: string, hitsPerPage: number): Promise<Post[]> {
-  if (!algoliaReady) return localSearch(locale, value);
+function loadBodies(locale: Locale) {
+  let pending = bodies.get(locale);
+  if (!pending) {
+    const suffix = locale === "en" ? "" : `.${locale}`;
+    pending = Promise.all(getPosts(locale).map(async (post) => {
+      const load = sources[`./content/posts/${post.slug}${suffix}.md`];
+      return [post.slug, load ? fold(toText(await load())) : ""] as const;
+    })).then((entries) => new Map(entries));
+    bodies.set(locale, pending);
+  }
+  return pending;
+}
 
-  const response = await fetch(`https://${appId}-dsn.algolia.net/1/indexes/${encodeURIComponent(algoliaIndexFor(indexName!, locale))}/query`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-algolia-application-id": appId!,
-      "x-algolia-api-key": searchKey!,
-    },
-    body: JSON.stringify({ query: value, hitsPerPage }),
-  });
-
-  if (!response.ok) throw new Error(`Algolia search failed (${response.status}).`);
-  const payload = (await response.json()) as { hits?: { objectID: string; slug?: string }[] };
-  const bySlug = new Map(getPosts(locale).map((post) => [post.slug, post]));
-  return (payload.hits ?? []).flatMap((hit) => {
-    const post = bySlug.get(hit.slug ?? hit.objectID);
-    return post ? [post] : [];
-  });
+/**
+ * Searches the title, summary, tags and full text of the locale's articles. Every word of the query must
+ * appear somewhere. Matches in the title or tags rank above matches only in the text. Empty query: all articles.
+ */
+export async function searchArticles(locale: Locale, value: string): Promise<Post[]> {
+  const posts = getPosts(locale);
+  const words = fold(value).split(/\s+/u).filter(Boolean);
+  if (!words.length) return posts;
+  const text = await loadBodies(locale);
+  return posts
+    .map((post, index) => {
+      const heading = fold([post.title, post.summary, ...post.tags].join(" "));
+      const body = text.get(post.slug) ?? "";
+      if (!words.every((word) => heading.includes(word) || body.includes(word))) return null;
+      const score = words.reduce((sum, word) => sum + (fold(post.title).includes(word) ? 4 : 0) + (heading.includes(word) ? 2 : 0) + (body.includes(word) ? 1 : 0), 0);
+      return { post, score, index };
+    })
+    .filter((hit) => hit !== null)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((hit) => hit.post);
 }

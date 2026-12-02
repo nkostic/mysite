@@ -17,7 +17,6 @@ export const sr: Messages = {
     homeAria: "NK, Nenad Kostić, početna",
     home: "Početna",
     allNotes: "Sve beleške",
-    searchUnavailable: "Pretraga trenutno nije dostupna.",
     searchPlaceholder: "Šta vas zanima?",
     searching: "Pretraga...",
   },
@@ -36,11 +35,10 @@ export const sr: Messages = {
     intro: "Ja sam Nenad, softverski inženjer iz Calgaryja. Pravim softver i pomažem inženjerskim timovima da dobro rade zajedno.",
     currently: "Trenutno radim sa inženjerskim timom u kompaniji Questrade.",
     moreAbout: "Više o meni →",
-    searchEyebrow: "Pretraga arhive / Algolia",
+    searchEyebrow: "Pretraga arhive",
     searchHeading: "Pronađite belešku.",
     searchLabel: "Pretraži članke",
     noResults: (query: string) => `Nema beleški za „${query}“.`,
-    localFallback: "Umesto toga prikazani su lokalni rezultati.",
     latestEyebrow: "Najnovije / 03",
     elsewhere: "Na drugim mestima",
     socialAria: "Društvene mreže",
@@ -73,8 +71,6 @@ export const sr: Messages = {
     heading1: "Terenske",
     heading2: "beleške.",
     searchLabel: "Pretraži arhivu",
-    provider: "Algolia",
-    localFallback: "Prikazani su lokalni rezultati.",
     notesFound: (count: number) => {
       const category = pluralRules.select(count);
       const noun = category === "one" ? "beleška" : category === "few" ? "beleške" : "beleški";

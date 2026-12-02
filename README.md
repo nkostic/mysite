@@ -1,6 +1,6 @@
 # Nenad Kostic — Code & Outside
 
-A static Svelte 5 developer journal with a monochrome editorial design, recent writing, Algolia-ready article search, and social links.
+A static Svelte 5 developer journal with a monochrome editorial design, recent writing, full-text article search, and social links.
 
 ## Local development
 
@@ -11,7 +11,7 @@ pnpm dev
 
 ## Search configuration
 
-Copy `.env.example` to `.env` and add Algolia's public search-only values. Without them, the homepage automatically uses its local article index.
+Search runs in the browser over each article's title, summary, tags and full text (`src/lib/search.ts`). The article text is downloaded only when someone first searches.
 
 ## Languages
 
@@ -37,4 +37,4 @@ The static site is written to `dist/client` and served by a Cloudflare Worker wi
 
 ## Archiving an article
 
-Add `archived: true` to the article's entry in `src/lib/posts.ts`. It disappears from the home page, journal, RSS feed and search, but its URL (and the old `/blog/<slug>` redirect) keeps working. The article page shows an "archived" notice, and a link to `/archive/` (`/sr/archive/`) appears on the journal page listing every archived article. Archived articles stay in the sitemap. Algolia may still hold the record, but archived hits are dropped on the client.
+Add `archived: true` to the article's entry in `src/lib/posts.ts`. It disappears from the home page, journal, RSS feed and search, but its URL (and the old `/blog/<slug>` redirect) keeps working. The article page shows an "archived" notice, and a link to `/archive/` (`/sr/archive/`) appears on the journal page listing every archived article. Archived articles stay in the sitemap.
