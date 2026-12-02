@@ -11,6 +11,6 @@ date: 2026-07-08
 
 I'm excited to share that I'm joining [Questrade](https://www.questrade.com/) as a Principal Engineer.
 
-I'll be designing agentic systems and helping build the platform alongside an amazing group of people.
+I'll be designing the platform and agentic systems that help us reach our goals, alongside an amazing group of people.
 
 I've also been a happy Questrade customer for a long time, so it's a real honour to join the team behind a product I already rely on.
