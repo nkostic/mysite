@@ -24,6 +24,22 @@ type PostSource = {
 // Newest first. Every article has an English and a Serbian version in src/lib/content/posts/.
 const sources: PostSource[] = [
   {
+    slug: "the-questrade-way",
+    date: "2026-07-08",
+    translations: {
+      en: {
+        title: "The Questrade way",
+        summary: "Joining Questrade as a Principal Engineer to design agentic systems and help build the platform.",
+        tags: ["Career", "Fintech", "AI"],
+      },
+      sr: {
+        title: "Na Questrade način",
+        summary: "Prelazim u Questrade kao Principal Engineer da projektujem agentske sisteme i učestvujem u razvoju platforme.",
+        tags: ["Karijera", "Fintech", "AI"],
+      },
+    },
+  },
+  {
     slug: "neo",
     date: "2025-09-21",
     translations: {
@@ -46,12 +62,12 @@ const sources: PostSource[] = [
       en: {
         title: "Joining Lumenalta",
         summary: "Leaving the Vidflex team, joining Lumenalta, and getting ready for a new challenge.",
-        tags: ["Career", "Remote work"],
+        tags: ["Career", "Consulting", "Remote work"],
       },
       sr: {
         title: "Prelazak u Lumenaltu",
         summary: "Napuštam Vidflex tim, prelazim u Lumenaltu i spremam se za novi izazov.",
-        tags: ["Karijera", "Rad na daljinu"],
+        tags: ["Karijera", "Konsalting", "Rad na daljinu"],
       },
     },
   },

@@ -1,10 +1,12 @@
-// The journey globe: a three.js scene, loaded on demand by JourneyGlobe.svelte.
+// The places globe: a three.js scene, loaded on demand by JourneyGlobe.svelte.
+// Minimal and monochrome: continents as a fine grid of dots, a faint graticule, thin arcs to the hub.
 import * as THREE from "three";
 import type { Place, PlaceId } from "$lib/journey";
 
-type Options = { reduced: boolean; accent: string; bands: string[]; coords: string };
+export type GlobeColors = { ink: string; base: string };
+type Options = { reduced: boolean; colors: GlobeColors; hub: PlaceId };
 
-/** Position on a unit sphere, using the same mapping as THREE.SphereGeometry UVs (equirectangular textures). */
+/** Position on a sphere, matching THREE.SphereGeometry UVs (equirectangular textures). */
 function toVector(lat: number, lon: number, radius = 1) {
   const phi = ((lon + 180) / 360) * Math.PI * 2;
   const theta = ((90 - lat) / 180) * Math.PI;
@@ -18,50 +20,45 @@ const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, rejec
   image.src = src;
 });
 
-/** Black sphere wrapped in bands of type, with the continents laid over it in the accent colour. */
-async function buildTexture({ accent, bands, coords }: Options) {
+/** White dots where there is land and a faint graticule, on a transparent texture. The material tints it. */
+async function buildTexture() {
   const W = 4096, H = 2048;
+  const land = await loadImage("/images/land-2048.png");
+  const sample = document.createElement("canvas");
+  sample.width = 1024; sample.height = 512;
+  const sg = sample.getContext("2d", { willReadFrequently: true })!;
+  sg.drawImage(land, 0, 0, 1024, 512);
+  const mask = sg.getImageData(0, 0, 1024, 512).data;
+  const isLand = (lat: number, lon: number) => {
+    const x = Math.min(1023, Math.max(0, Math.floor(((lon + 180) / 360) * 1024)));
+    const y = Math.min(511, Math.max(0, Math.floor(((90 - lat) / 180) * 512)));
+    return mask[(y * 1024 + x) * 4 + 3] > 128;
+  };
+
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext("2d")!;
-  g.fillStyle = "#07090a";
-  g.fillRect(0, 0, W, H);
 
-  // Bands of big type between about 60°N and 60°S (beyond that they would stretch at the poles).
-  g.textBaseline = "middle";
-  const rows = 7, top = H * 0.17, bottom = H * 0.83, step = (bottom - top) / (rows - 1);
-  for (let row = 0; row < rows; row++) {
-    const y = top + row * step;
-    const text = `${bands[row % bands.length]} · `;
-    g.font = `800 ${Math.round(step * 0.78)}px Inter, "Helvetica Neue", Arial, sans-serif`;
-    g.fillStyle = row % 2 ? "#f5f4ef" : "#e9e8e2";
-    const width = g.measureText(text).width;
-    for (let x = -((row * 0.37) % 1) * width; x < W; x += width) g.fillText(text, x, y);
-    // a thin line of coordinates between bands
-    if (row < rows - 1) {
-      g.font = `600 ${Math.round(step * 0.1)}px ui-monospace, "SF Mono", Menlo, monospace`;
-      g.fillStyle = "rgba(245, 244, 239, .55)";
-      const small = `${coords} · `;
-      const sw = g.measureText(small).width;
-      for (let x = (row % 3) * 120; x < W; x += sw) g.fillText(small, x, y + step / 2);
+  // graticule every 30 degrees
+  g.strokeStyle = "rgba(255, 255, 255, .14)";
+  g.lineWidth = 2;
+  for (let lat = -60; lat <= 60; lat += 30) { const y = ((90 - lat) / 180) * H; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  for (let lon = -180; lon < 180; lon += 30) { const x = ((lon + 180) / 360) * W; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+
+  // land as evenly spaced dots: rows every 1.25 degrees, columns widened by latitude so dots stay even on the sphere
+  g.fillStyle = "#fff";
+  const step = 1.25;
+  for (let lat = -84; lat <= 84; lat += step) {
+    const stretch = 1 / Math.max(0.15, Math.cos((lat * Math.PI) / 180));
+    const y = ((90 - lat) / 180) * H;
+    for (let lon = -180; lon < 180; lon += step * stretch) {
+      if (!isLand(lat, lon)) continue;
+      g.beginPath();
+      g.ellipse(((lon + 180) / 360) * W, y, 3.2 * stretch, 3.2, 0, 0, Math.PI * 2);
+      g.fill();
     }
   }
-
-  // Continents, tinted with the accent colour.
-  const land = await loadImage("/images/land-2048.png");
-  const tint = document.createElement("canvas");
-  tint.width = W; tint.height = H;
-  const t = tint.getContext("2d")!;
-  t.drawImage(land, 0, 0, W, H);
-  t.globalCompositeOperation = "source-in";
-  t.fillStyle = accent;
-  t.fillRect(0, 0, W, H);
-  g.globalAlpha = 0.93;
-  g.drawImage(tint, 0, 0);
-  g.globalAlpha = 1;
-
   const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
@@ -75,80 +72,62 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0, 4.3);
-
   const globe = new THREE.Group();
   scene.add(globe);
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(item: T) => (disposables.push(item), item);
 
-  const texture = keep(await buildTexture(options));
-  globe.add(new THREE.Mesh(keep(new THREE.SphereGeometry(1, 128, 96)), keep(new THREE.MeshBasicMaterial({ map: texture }))));
+  // A solid base so the far side never shows through, with the dotted continents over it.
+  const baseMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.base }));
+  globe.add(new THREE.Mesh(keep(new THREE.SphereGeometry(0.995, 96, 64)), baseMaterial));
+  const inkMaterial = keep(new THREE.MeshBasicMaterial({ map: keep(await buildTexture()), color: options.colors.ink, transparent: true, depthWrite: false }));
+  globe.add(new THREE.Mesh(keep(new THREE.SphereGeometry(1, 128, 96)), inkMaterial));
 
-  // A soft rim of light around the sphere.
-  const accent = new THREE.Color(options.accent);
-  const glow = new THREE.Mesh(
-    keep(new THREE.SphereGeometry(1.16, 64, 48)),
-    keep(new THREE.ShaderMaterial({
-      uniforms: { color: { value: accent } },
-      vertexShader: "varying vec3 vNormal; void main() { vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: "uniform vec3 color; varying vec3 vNormal; void main() { float i = pow(0.62 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2); gl_FragColor = vec4(color, 1.0) * i; }",
-      side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
-    })),
-  );
-  scene.add(glow);
-
-  // Places: a dot and a pulsing ring on the surface.
+  // Places as small dots; the hub gets a slowly pulsing ring.
   const byId = new Map(places.map((place) => [place.id, place]));
   const dotGeometry = keep(new THREE.SphereGeometry(1, 16, 12));
-  const ringGeometry = keep(new THREE.RingGeometry(0.75, 1, 40));
-  const white = keep(new THREE.MeshBasicMaterial({ color: 0xfbfbf6 }));
-  const pulses: { ring: THREE.Mesh; material: THREE.MeshBasicMaterial; offset: number; id: PlaceId }[] = [];
-  for (const [index, place] of places.entries()) {
-    const position = toVector(place.lat, place.lon, 1.002);
-    const dot = new THREE.Mesh(dotGeometry, white);
-    dot.scale.setScalar(place.home ? 0.016 : 0.01);
+  const pointMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.ink }));
+  const ringMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.ink, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  let hubRing: THREE.Mesh | null = null;
+  for (const place of places) {
+    const position = toVector(place.lat, place.lon, 1.004);
+    const dot = new THREE.Mesh(dotGeometry, pointMaterial);
+    dot.scale.setScalar(place.id === options.hub ? 0.016 : 0.011);
     dot.position.copy(position);
     globe.add(dot);
-    const material = keep(new THREE.MeshBasicMaterial({ color: place.home ? 0xfbfbf6 : accent, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-    const ring = new THREE.Mesh(ringGeometry, material);
-    ring.position.copy(position);
-    ring.lookAt(position.clone().multiplyScalar(2));
-    ring.scale.setScalar(place.home ? 0.05 : 0.03);
-    globe.add(ring);
-    pulses.push({ ring, material, offset: index * 0.37, id: place.id });
+    if (place.id === options.hub) {
+      hubRing = new THREE.Mesh(keep(new THREE.RingGeometry(0.8, 1, 48)), ringMaterial);
+      hubRing.position.copy(position);
+      hubRing.lookAt(position.clone().multiplyScalar(2));
+      hubRing.scale.setScalar(0.035);
+      globe.add(hubRing);
+    }
   }
 
-  // Arcs between places, each with a light travelling along it.
-  const arcMaterial = keep(new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.6, depthWrite: false }));
-  const cometMaterial = keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  const comets: { mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; speed: number; offset: number }[] = [];
+  // Every place connects to the hub with a thin arc, and a small dot travels along each.
+  const hub = byId.get(options.hub)!;
+  const arcMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.ink, transparent: true, opacity: 0.55, depthWrite: false }));
+  const travellers: { mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; speed: number; offset: number }[] = [];
   for (const [index, place] of places.entries()) {
-    const origin = place.from && byId.get(place.from);
-    if (!origin) continue;
-    const start = toVector(origin.lat, origin.lon, 1.003);
-    const end = toVector(place.lat, place.lon, 1.003);
+    if (place.id === options.hub) continue;
+    const start = toVector(hub.lat, hub.lon, 1.004);
+    const end = toVector(place.lat, place.lon, 1.004);
     const angle = start.angleTo(end);
-    const middle = start.clone().add(end).normalize().multiplyScalar(1 + 0.03 + angle * 0.32);
+    const middle = start.clone().add(end).normalize().multiplyScalar(1 + 0.02 + angle * 0.28);
     const curve = new THREE.QuadraticBezierCurve3(start, middle, end);
-    globe.add(new THREE.Mesh(keep(new THREE.TubeGeometry(curve, Math.max(12, Math.round(angle * 80)), angle > 0.3 ? 0.0045 : 0.0028, 6, false)), arcMaterial));
-    const mesh = new THREE.Mesh(dotGeometry, cometMaterial);
-    mesh.scale.setScalar(angle > 0.3 ? 0.012 : 0.007);
+    globe.add(new THREE.Mesh(keep(new THREE.TubeGeometry(curve, Math.max(16, Math.round(angle * 90)), angle > 0.3 ? 0.0028 : 0.0018, 6, false)), arcMaterial));
+    const mesh = new THREE.Mesh(dotGeometry, pointMaterial);
+    mesh.scale.setScalar(0.006);
     globe.add(mesh);
-    comets.push({ mesh, curve, speed: angle > 0.3 ? 0.12 : 0.35, offset: index * 0.21 });
+    travellers.push({ mesh, curve, speed: angle > 0.3 ? 0.1 : 0.3, offset: index * 0.23 });
   }
 
-  // Orientation: start over the North Atlantic, between Calgary and Belgrade.
+  // Start over the hub's side of the world, tilted so the long arcs sweep across the top.
   globe.rotation.order = "XYZ";
-  const target = { x: 0.62, y: 0 };
-  const facing = (lat: number, lon: number) => {
-    const v = toVector(lat, lon);
-    return { x: (lat * Math.PI) / 180, y: Math.atan2(-v.x, v.z) };
-  };
-  Object.assign(target, facing(50, -45));
+  const facing = (lat: number, lon: number) => { const v = toVector(lat, lon); return { x: (lat * Math.PI) / 180, y: Math.atan2(-v.x, v.z) }; };
+  const target = facing(46, -80);
   globe.rotation.set(target.x, target.y, 0);
-  let focusing = false;
-  let idleUntil = 0;
-  let spinY = 0, spinX = 0;
+  let focusing = false, idleUntil = 0, spinY = 0, spinX = 0;
 
   // Drag to spin, with momentum.
   let dragging = false, lastX = 0, lastY = 0;
@@ -179,8 +158,7 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
   observer.observe(host);
 
   const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
-  let frame = 0;
-  let visible = true;
+  let frame = 0, visible = true;
   function render(now: number) {
     const seconds = now / 1000;
     if (focusing) {
@@ -192,27 +170,21 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
         globe.rotation.y += spinY; globe.rotation.x = THREE.MathUtils.clamp(globe.rotation.x + spinX, -1.1, 1.1);
         spinY *= 0.94; spinX *= 0.94;
       } else if (!options.reduced && now > idleUntil) {
-        globe.rotation.y += 0.0012;
+        globe.rotation.y += 0.0009;
       }
     }
     if (!options.reduced) {
-      for (const pulse of pulses) {
-        const phase = (seconds * 0.6 + pulse.offset) % 1;
-        pulse.ring.scale.setScalar((byId.get(pulse.id)?.home ? 0.035 : 0.02) + phase * 0.05);
-        pulse.material.opacity = (1 - phase) * 0.9;
-      }
-      for (const comet of comets) comet.mesh.position.copy(comet.curve.getPoint((seconds * comet.speed + comet.offset) % 1));
+      for (const traveller of travellers) traveller.mesh.position.copy(traveller.curve.getPoint((seconds * traveller.speed + traveller.offset) % 1));
+      if (hubRing) { const phase = (seconds * 0.5) % 1; hubRing.scale.setScalar(0.025 + phase * 0.04); ringMaterial.opacity = 1 - phase; }
     } else {
-      for (const comet of comets) comet.mesh.visible = false;
-      for (const pulse of pulses) pulse.material.opacity = 0.6;
+      for (const traveller of travellers) traveller.mesh.visible = false;
     }
     renderer.render(scene, camera);
   }
   const loop = (now: number) => {
     frame = 0;
     render(now);
-    const moving = !options.reduced || dragging || focusing || Math.abs(spinY) > 0.0004;
-    if (visible && !document.hidden && moving) frame = requestAnimationFrame(loop);
+    if (visible && !document.hidden && (!options.reduced || dragging || focusing || Math.abs(spinY) > 0.0004)) frame = requestAnimationFrame(loop);
   };
   function start() { if (!frame && visible) frame = requestAnimationFrame(loop); }
   const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start(); });
@@ -233,6 +205,12 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
       focusing = true;
       idleUntil = performance.now() + 6000;
       start();
+    },
+    /** Follow the site theme: dark ink on a light disc, or bright ink on a dark one. */
+    setColors(colors: GlobeColors) {
+      baseMaterial.color.set(colors.base);
+      for (const material of [inkMaterial, pointMaterial, ringMaterial, arcMaterial]) material.color.set(colors.ink);
+      render(performance.now());
     },
     dispose() {
       cancelAnimationFrame(frame);
