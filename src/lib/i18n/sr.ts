@@ -7,9 +7,9 @@ export const sr: Messages = {
   site: {
     name: "Nenad Kostić",
     title: "Nenad Kostić | Programer i avanturista",
-    description: "Nenad Kostić, softverski inženjer iz Calgaryja. Pišem o softverskom inženjerstvu, AI alatima i vremenu u planinama.",
-    ogDescription: "Softversko inženjerstvo, AI alati i vreme u planinama. Beleške softverskog inženjera iz Calgaryja.",
-    feedDescription: "Beleške o softverskom inženjerstvu, AI alatima i vremenu u planinama.",
+    description: "Nenad Kostić, softverski inženjer iz Calgaryja. Pišem o softverskom inženjerstvu, AI alatima i vremenu daleko od radnog stola.",
+    ogDescription: "Softversko inženjerstvo, AI alati i vreme daleko od radnog stola. Beleške softverskog inženjera iz Calgaryja.",
+    feedDescription: "Beleške o softverskom inženjerstvu, AI alatima i vremenu daleko od radnog stola.",
     titleSuffix: "| Nenad Kostić",
   },
   common: {
@@ -28,7 +28,7 @@ export const sr: Messages = {
     eyebrow: "Nezavisni programerski dnevnik · 2026",
     heroLine1: "Programer",
     heroLine2: "Avanturista.",
-    heroNote: "Beleške o softverskom inženjerstvu, radu sa veštačkom inteligencijom i vremenu provedenom u planinama.",
+    heroNote: "Beleške o softverskom inženjerstvu, radu sa veštačkom inteligencijom i vremenu provedenom daleko od radnog stola.",
     aboutAria: "O Nenadu",
     photoAlt: "Nenad Kostić",
     aboutLabel: "O meni / 01",
@@ -65,7 +65,7 @@ export const sr: Messages = {
   },
   journal: {
     title: "Dnevnik",
-    description: "Beleške o softverskom inženjerstvu, AI alatima, karijeri i planinama, Nenad Kostić.",
+    description: "Beleške o softverskom inženjerstvu, AI alatima, karijeri i životu daleko od radnog stola, Nenad Kostić.",
     headerLabel: "Nezavisni programerski dnevnik",
     archive: "Arhiva",
     heading1: "Terenske",
