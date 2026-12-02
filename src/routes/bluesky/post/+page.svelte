@@ -196,14 +196,10 @@
         </figure>
       {:else if post.images.length}
         {@const total = post.images.length}
-        {@const cells = total >= 5 ? total + 3 : total}
-        {@const spanWide = total >= 5 && cells % 4 ? 5 - (cells % 4) : 1}
-        {@const spanNarrow = total >= 5 && cells % 3 ? 4 - (cells % 3) : 1}
         <section class="photos" aria-label={i18n.t.gallery.photos(total)}>
-          <ul class="gallery" class:many={total >= 5} class:three={total === 3} bind:this={galleryList} use:galleryImages>
+          <ul class="gallery" bind:this={galleryList} use:galleryImages>
             {#each post.images as image, index}
-              <!-- the last photo stretches across any empty cells left on the final row -->
-              <li class:feature={total >= 5 && index === 0} class:last={index === total - 1} style:--i={index} style:--span-wide={spanWide} style:--span-narrow={spanNarrow}>
+              <li style:--i={index}>
                 <ImageWithLoader
                   fill
                   src={image.thumb || image.fullsize}
@@ -330,26 +326,22 @@
   .meta { margin: 0 0 34px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
   .text { max-width: 960px; margin: 0; white-space: pre-wrap; font-size: clamp(32px, 5vw, 68px); line-height: 1.03; letter-spacing: -.05em; font-weight: 700; }
   /* One photo: shown whole at its own shape, never taller than most of the screen. */
-  .photo-single { margin: 0; padding: clamp(12px, 2vw, 20px); border-top: 2px solid; background: var(--surface-alt); }
-  .photo-single :global(.media) { width: min(100%, calc(min(78vh, 900px) * var(--ratio))); aspect-ratio: var(--ratio); margin: 0 auto; }
+  .photo-single { margin: 0; padding: clamp(18px, 3vw, 28px); border-top: 2px solid; }
+  .photo-single :global(.media) { margin: 0 !important; }
+  .photo-single :global(.media) { width: min(100%, calc(min(56vh, 560px) * var(--ratio))); aspect-ratio: var(--ratio); margin: 0 auto; }
   .photo-single :global(img) { object-fit: contain; max-height: none; }
 
-  /* Several photos: a compact grid of thumbnails; the viewer shows them full size. */
-  .photos { border-top: 2px solid; background: var(--surface-alt); }
-  .gallery { --cols: 2; margin: 0; padding: clamp(12px, 2vw, 20px); list-style: none; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; }
-  .gallery li { position: relative; min-width: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--chip); animation: tile-in .6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 45ms); }
-  .gallery.many { --cols: 4; }
-  .gallery.many li { aspect-ratio: 1; }
-  .gallery.three { --cols: 3; }
-  .gallery li.feature { grid-column: span 2; grid-row: span 2; }
-  .gallery.many li.last { grid-column: span var(--span-wide); aspect-ratio: var(--span-wide) / 1; }
+  /* Several photos: small, even squares, the same as reply images; the viewer shows them full size. */
+  .photos { border-top: 2px solid; }
+  .gallery { margin: 0; padding: clamp(18px, 3vw, 28px) clamp(18px, 3vw, 28px) 10px; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 150px)); gap: 6px; }
+  .gallery li { position: relative; min-width: 0; aspect-ratio: 1; overflow: hidden; background: var(--chip); animation: tile-in .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 35ms); }
   .gallery :global(img) { max-height: none; transition: opacity .22s ease, transform .6s cubic-bezier(.2, .7, .2, 1), filter .3s ease; }
   .gallery li:hover :global(img) { transform: scale(1.045); }
   .gallery li:has(:global(a:focus-visible)) :global(img) { transform: scale(1.045); }
   .gallery :global(a:focus-visible) { outline: 3px solid var(--accent) !important; outline-offset: -3px !important; }
   .tile-index { position: absolute; left: 8px; bottom: 8px; padding: 3px 6px; background: rgba(3, 4, 5, .62); color: #fbfbf6; font-size: 9px; font-weight: 750; letter-spacing: .14em; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease; }
   .gallery li:hover .tile-index, .gallery li:has(:global(a:focus-visible)) .tile-index { opacity: 1; transform: none; }
-  .photos-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(12px, 2vw, 20px) clamp(12px, 2vw, 18px); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+  .photos-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(18px, 3vw, 28px) clamp(8px, 1.5vw, 12px); color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
   .photos-bar button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   @keyframes tile-in { from { opacity: 0; transform: translateY(10px); } }
   @media (prefers-reduced-motion: reduce) { .gallery li { animation: none; } .gallery :global(img) { transition: opacity .22s ease; } .gallery li:hover :global(img) { transform: none; } }
@@ -388,9 +380,7 @@
     .site-header { min-height: 72px; padding: 0 18px; grid-template-columns: 1fr 1fr; }
     .site-header p { display: none; }
     main { width: calc(100% - 36px); padding: 36px 0 60px; }
-    .gallery.many { --cols: 3; }
-    .gallery.many li.last { grid-column: span var(--span-narrow); aspect-ratio: var(--span-narrow) / 1; }
-    .gallery { gap: 4px; }
+    .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .external-card { grid-template-columns: 1fr; }
     .replies > li { padding-left: calc(min(var(--reply-depth), 3) * 14px); }
     .reply { padding: 22px 18px; }
