@@ -14,7 +14,7 @@
     {#if code === i18n.locale}
       <span class="current" aria-current="true" lang={localeMeta[code].htmlLang}>{code}</span>
     {:else}
-      <a href={localizePath(code, neutralPath)} lang={localeMeta[code].htmlLang} hreflang={localeMeta[code].htmlLang} aria-label={localeMeta[code].label} data-sveltekit-reload>{code}</a>
+      <a href={localizePath(code, neutralPath)} lang={localeMeta[code].htmlLang} hreflang={localeMeta[code].htmlLang} data-sveltekit-reload>{code}<span class="sr-only"> – {localeMeta[code].label}</span></a>
     {/if}
   {/each}
 </nav>

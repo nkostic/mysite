@@ -124,7 +124,7 @@
       <p class="hero-note">{t.home.heroNote}</p>
     </div>
     <p class="cinema-caption"><span class="wide">{t.home.heroPlace}</span><span class="tall">{t.home.heroPlaceTall}</span></p>
-    <a class="scroll-cue" href="#about"><span>{t.home.scroll}</span><i aria-hidden="true"></i></a>
+    <a class="scroll-cue" href="#about" aria-label={t.home.scrollLabel}><span>{t.home.scroll}</span><i aria-hidden="true"></i></a>
   </section>
 
   <section class="about-row" id="about" aria-label={t.home.aboutAria}>
@@ -335,7 +335,13 @@
   .cinema { --p: 0; position: relative; height: 100vh; height: 100svh; min-height: 560px; max-height: 1200px; overflow: hidden; background: #030405; color: #fbfbf6; }
   .cinema-photo { position: absolute; inset: 0; animation: cinema-in 2.6s cubic-bezier(.2, .7, .2, 1) both; }
   .cinema-photo img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 62% 60%; transform: translate3d(0, calc(var(--p) * 20%), 0) scale(calc(1.04 + var(--p) * .08)); will-change: transform; }
-  .cinema-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 4, 5, .6) 0%, rgba(3, 4, 5, 0) 24%, rgba(3, 4, 5, 0) 44%, rgba(3, 4, 5, .85) 100%), linear-gradient(90deg, rgba(3, 4, 5, .5) 0%, rgba(3, 4, 5, 0) 62%); }
+  /* Scrims keep the white text readable on any photo: the header band at the top, and the lower part where
+     the headline sits. Measured against the brightest pixel under each line of text (4.5:1 or better). */
+  .cinema-shade { position: absolute; inset: 0; background:
+    linear-gradient(180deg, rgba(3, 4, 5, .78) 0, rgba(3, 4, 5, .55) 64px, rgba(3, 4, 5, .2) 120px, rgba(3, 4, 5, 0) 170px),
+    linear-gradient(180deg, rgba(3, 4, 5, 0) 30%, rgba(3, 4, 5, .62) 50%, rgba(3, 4, 5, .86) 70%, rgba(3, 4, 5, .9) 100%),
+    linear-gradient(90deg, rgba(3, 4, 5, .55) 0%, rgba(3, 4, 5, 0) 62%); }
+  .hero-copy .eyebrow, .hero-note, .site-header.over-photo, .cinema-caption, .scroll-cue { text-shadow: 0 1px 14px rgba(3, 4, 5, .7), 0 0 2px rgba(3, 4, 5, .6); }
   .hero-copy { position: absolute; left: 48px; right: 48px; bottom: clamp(64px, 10vh, 112px); z-index: 2; opacity: calc(1 - var(--p) * 1.5); transform: translate3d(0, calc(var(--p) * -48px), 0); }
   h1 {
     margin: 22px 0 26px;

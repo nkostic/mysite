@@ -10,6 +10,20 @@
   import { siteConfig } from "$lib/site-config";
 
   let { data }: { data: PageData } = $props();
+
+  // Code blocks scroll sideways on small screens; make them reachable and scrollable from the keyboard.
+  function scrollableCode(node: HTMLElement, label: string) {
+    const blocks = () => node.querySelectorAll<HTMLElement>("pre");
+    const apply = () => {
+      const all = [...blocks()];
+      // numbered when there are several, so each region has its own name
+      all.forEach((pre, index) => { pre.tabIndex = 0; pre.setAttribute("role", "region"); pre.setAttribute("aria-label", all.length > 1 ? `${label} ${index + 1}` : label); });
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(node, { childList: true, subtree: true });
+    return { destroy: () => observer.disconnect() };
+  }
   const t = $derived(i18n.t);
   const Article = $derived(data.Article);
 </script>
@@ -30,7 +44,7 @@
     {#if data.post.archived}<p class="archived-notice" role="note">{t.article.archivedNotice}</p>{/if}
   </header>
 
-  <article class="prose" use:galleryImages>
+  <article class="prose" use:galleryImages use:scrollableCode={t.article.codeLabel}>
     <Article />
   </article>
 

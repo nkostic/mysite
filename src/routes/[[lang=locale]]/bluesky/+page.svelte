@@ -102,9 +102,9 @@
   .post-link { min-height: 148px; display: grid; grid-template-columns: 60px 1fr; gap: 24px; align-items: start; padding: 28px 30px; text-decoration: none; transition: background .16s, color .16s; }
   .post-link:hover { background: var(--ink); color: var(--on-ink); }
   .number { font-size: 10px; letter-spacing: .12em; }
-  .copy { display: flex; flex-direction: column; gap: 14px; }
+  .copy { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .meta { display: flex; align-items: center; gap: 7px; }
-  .text { max-width: 900px; white-space: pre-wrap; font-size: clamp(23px, 2.8vw, 40px); line-height: 1.08; letter-spacing: -.035em; font-weight: 700; }
+  .text { max-width: 900px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(23px, 2.8vw, 40px); line-height: 1.08; letter-spacing: -.035em; font-weight: 700; }
   .read-post { width: fit-content; font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
   .status { margin: 0; padding: 36px; border: 2px solid; font-size: 18px; }
   .status p { margin-top: 0; }

@@ -119,22 +119,6 @@ const sources: PostSource[] = [
       },
     },
   },
-  {
-    slug: "new-beginnings",
-    date: "2020-07-12",
-    translations: {
-      en: {
-        title: "New beginnings",
-        summary: "Moving to Calgary, joining the Vidflex team, and living an hour from the Rockies.",
-        tags: ["Career", "Calgary"],
-      },
-      sr: {
-        title: "Novi počeci",
-        summary: "Selidba u Calgary, prelazak u Vidflex tim i život sat vremena od Stenovitih planina.",
-        tags: ["Karijera", "Calgary"],
-      },
-    },
-  },
 ];
 
 /** Every slug that has a page, archived or not. Routes, redirects and the sitemap use this so old links keep working. */

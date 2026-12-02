@@ -8,11 +8,16 @@
 /blog/turborepo-sveltekit /journal/turborepo-sveltekit/ 301
 /blog/my-developer-tools-recomedations-2022 /journal/my-developer-tools-recomedations-2022/ 301
 /blog/new-site /journal/new-site/ 301
-/blog/new-beginnings /journal/new-beginnings/ 301
+/blog/new-beginnings /journal/ 301
 /neo /journal/neo/ 301
 /lumenalta /journal/lumenalta/ 301
 /the-best-of-2023 /journal/the-best-of-2023/ 301
 /turborepo-sveltekit /journal/turborepo-sveltekit/ 301
 /my-developer-tools-recomedations-2022 /journal/my-developer-tools-recomedations-2022/ 301
 /new-site /journal/new-site/ 301
-/new-beginnings /journal/new-beginnings/ 301
+/new-beginnings /journal/ 301
+# Removed articles: send old links to the journal instead of a 404.
+/journal/new-beginnings/ /journal/ 301
+/journal/new-beginnings /journal/ 301
+/sr/journal/new-beginnings/ /sr/journal/ 301
+/sr/journal/new-beginnings /sr/journal/ 301
