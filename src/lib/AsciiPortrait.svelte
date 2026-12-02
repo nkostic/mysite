@@ -71,10 +71,14 @@
       return true;
     }
 
-    // How far the portrait has scrolled out of view: 0 in place, 1 once it has left the top of the screen.
+    // How far the dissolve has run: 0 in place, 1 when it is complete. A portrait that is already on screen
+    // when the page loads (the desktop hero) starts dissolving with the first scroll, so the effect happens
+    // in view. One further down the page (phones) starts once its top nears the top of the screen.
     const scrollProgress = () => {
       const rect = wrap.getBoundingClientRect();
-      return clamp((innerHeight * .04 - rect.top) / (rect.height * .85));
+      const startsInView = rect.top + scrollY + rect.height * .5 <= innerHeight;
+      const distance = startsInView ? scrollY : innerHeight * .04 - rect.top;
+      return clamp(distance / (rect.height * (startsInView ? 1.35 : .85)));
     };
 
     function draw(now: number) {
