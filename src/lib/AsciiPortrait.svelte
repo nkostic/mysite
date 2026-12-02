@@ -28,6 +28,9 @@
     const pointer = { x: 0, y: 0, a: 0 };
     let pointerTarget = 0;
     let visible = true;
+    // the idle scan: a band of characters that drifts down the portrait every few seconds
+    let scanStart = -1, scanTimer = 0, tapTimer = 0;
+    const SCAN_MS = 4800, SCAN_EVERY = 8000;
     let color = "#fff";
 
     const readColors = () => {
@@ -100,6 +103,10 @@
       const drift = smooth(.3, 1, e), fade = 1 - smooth(.8, 1, e), cover = smooth(0, .28, e);
       const n = RAMP.length, gw = atlas.width / (RAMP.length + ALT.length);
       const lens = pointer.a > .01 ? Math.min(W, H) * .32 : 0;
+      const scanP = scanStart >= 0 ? (now - scanStart) / SCAN_MS : -1;
+      if (scanP > 1) scanStart = -1;
+      const scanOn = scanP >= 0 && scanP <= 1, scanY = -.2 + scanP * 1.4, scanH = .28, scanK = 1 - cover;
+      const scanAt = (yy: number) => (scanOn ? smooth(0, 1, clamp(1 - Math.abs(yy - scanY) / (scanH / 2))) * scanK : 0);
       let drew = false;
 
       for (let y = 0; y < rows; y++) {
@@ -110,14 +117,14 @@
         for (let x = 0; x < cols; x++) {
           const L = lum[y * cols + x];
           if (L < .06) continue;
-          let a = Math.max(introA, cover * fade);
+          let a = Math.max(introA, cover * fade, scanAt(yy));
           if (lens) {
             const dx = (x + .5) * cell - pointer.x, dy = (y + .5) * cell - pointer.y;
             a = Math.max(a, clamp(1 - Math.hypot(dx, dy) / lens) * 1.4 * pointer.a);
           }
           if (a < .03) continue;
           let k = Math.min(n - 1, Math.round(L * (n - 1)));
-          const hash = ((x * 73856093) ^ (y * 19349663) ^ ((scramble > .02 || intro < .6) ? tick * 83492791 : 0)) >>> 0;
+          const hash = ((x * 73856093) ^ (y * 19349663) ^ ((scramble > .02 || intro < .6 || scanOn) ? tick * 83492791 : 0)) >>> 0;
           if (k > 2 && (hash % 1000) / 1000 < .08 + scramble * .6 + (1 - intro) * .5) k = n + (hash >>> 11) % ALT.length;
           ctx!.globalAlpha = Math.min(1, a) * (.35 + L * .65);
           ctx!.drawImage(atlas, k * gw, 0, gw, gw, (x * cell + shift) * dpr, y * cell * dpr, gw, gw);
@@ -140,8 +147,17 @@
         ctx!.fillStyle = shade; ctx!.fillRect(gx - r, gy - r, r * 2, r * 2);
         ctx!.globalCompositeOperation = "source-over";
       }
+      if (scanOn && scanK > .02) {
+        // behind the scan band the photo dims so its characters read
+        const top = (scanY - scanH) * H * dpr, bottom = (scanY + scanH) * H * dpr;
+        const shade = ctx!.createLinearGradient(0, top, 0, bottom);
+        shade.addColorStop(0, "rgba(0, 0, 0, 0)"); shade.addColorStop(.5, `rgba(0, 0, 0, ${.9 * scanK})`); shade.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx!.globalCompositeOperation = "destination-over";
+        ctx!.fillStyle = shade; ctx!.fillRect(0, top, canvas.width, bottom - top);
+        ctx!.globalCompositeOperation = "source-over";
+      }
       // keep animating while anything is still moving
-      if (intro < 1 || scramble > .01 || Math.abs(pointer.a - pointerTarget) > .01 || pointer.a > .01) frame = requestAnimationFrame(draw);
+      if (scanOn || intro < 1 || scramble > .01 || Math.abs(pointer.a - pointerTarget) > .01 || pointer.a > .01) frame = requestAnimationFrame(draw);
     }
 
     const request = () => { if (!frame && visible) frame = requestAnimationFrame(draw); };
@@ -151,6 +167,10 @@
       live = true;
       start = performance.now();
       request();
+      scanTimer = window.setInterval(() => {
+        if (!visible || document.hidden || scanStart >= 0 || scrollProgress() > .15) return;
+        scanStart = performance.now(); request();
+      }, SCAN_EVERY);
     };
 
     const onMove = (event: PointerEvent) => {
@@ -158,7 +178,15 @@
       const rect = wrap.getBoundingClientRect();
       pointer.x = event.clientX - rect.left; pointer.y = event.clientY - rect.top; pointerTarget = 1; request();
     };
-    const onLeave = () => { pointerTarget = 0; request(); };
+    // touch screens fire pointerleave right after a tap ends; the tap timer closes the lens there instead
+    const onLeave = (event: PointerEvent) => { if (event.pointerType !== "mouse") return; pointerTarget = 0; request(); };
+    // on touch screens a tap opens the lens where the finger lands, then lets it fade
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") return;
+      const rect = wrap.getBoundingClientRect();
+      pointer.x = event.clientX - rect.left; pointer.y = event.clientY - rect.top; pointer.a = Math.max(pointer.a, .2); pointerTarget = 1; request();
+      clearTimeout(tapTimer); tapTimer = window.setTimeout(() => { pointerTarget = 0; request(); }, 1400);
+    };
     const onScroll = () => request();
     const resize = new ResizeObserver(() => { if (live && layout()) request(); });
     const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) request(); });
@@ -169,6 +197,7 @@
     if (photo.complete && photo.naturalWidth) begin(); else photo.addEventListener("load", begin, { once: true });
     wrap.addEventListener("pointermove", onMove);
     wrap.addEventListener("pointerleave", onLeave);
+    wrap.addEventListener("pointerdown", onDown);
     addEventListener("scroll", onScroll, { passive: true });
     resize.observe(wrap); io.observe(wrap);
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -178,6 +207,8 @@
       cancelAnimationFrame(frame);
       wrap.removeEventListener("pointermove", onMove);
       wrap.removeEventListener("pointerleave", onLeave);
+      wrap.removeEventListener("pointerdown", onDown);
+      clearInterval(scanTimer); clearTimeout(tapTimer);
       removeEventListener("scroll", onScroll);
       resize.disconnect(); io.disconnect(); themeWatch.disconnect();
       media.removeEventListener("change", onScheme);
@@ -194,6 +225,11 @@
   .portrait { position: relative; overflow: hidden; background: var(--panel); }
   img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* a slow drift so the portrait never sits completely still; photo and characters move together */
+  @media (prefers-reduced-motion: no-preference) {
+    .portrait.live img, .portrait.live canvas { transform-origin: 50% 38%; animation: portrait-drift 22s ease-in-out infinite alternate; }
+  }
+  @keyframes portrait-drift { from { transform: scale(1); } to { transform: scale(1.06) translate(-1%, -.8%); } }
   /* With JavaScript and motion allowed, the photo waits for the canvas to bring it in.
      If the canvas never starts, it appears anyway after a moment. */
   @media (prefers-reduced-motion: no-preference) {
