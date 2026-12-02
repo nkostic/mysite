@@ -162,8 +162,9 @@ export function getPosts(locale: Locale = defaultLocale): Post[] {
   return build(locale).filter((post) => !post.archived);
 }
 
-export function getArchivedPosts(locale: Locale = defaultLocale): Post[] {
-  return build(locale).filter((post) => post.archived);
+/** Every article, archived ones included. The journal shows these when "Include archive" is ticked. */
+export function getAllPosts(locale: Locale = defaultLocale): Post[] {
+  return build(locale);
 }
 
 export const hasArchive = sources.some((source) => isArchived(source.slug));

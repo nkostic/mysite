@@ -1,22 +1,28 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { replaceState } from "$app/navigation";
+  import { page } from "$app/state";
   import BlueskyMark from "$lib/BlueskyMark.svelte";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
   import RevealText from "$lib/RevealText.svelte";
   import { articleEntries, fetchBlueskyPosts, sortJournalEntries, type BlueskyPost, type JournalEntry } from "$lib/bluesky";
   import { i18n } from "$lib/i18n/state.svelte";
-  import { getPosts, hasArchive } from "$lib/posts";
+  import { getAllPosts, getPosts, hasArchive } from "$lib/posts";
   import { searchArticles } from "$lib/search";
   import { siteConfig } from "$lib/site-config";
 
   const locale = i18n.locale;
   const t = i18n.t;
-  const posts = getPosts(locale);
+  const currentPosts = getPosts(locale);
+  const allPosts = getAllPosts(locale);
 
   let query = "";
+  // Archived articles stay out of the list and search unless the reader asks for them.
+  let includeArchive = false;
+  $: posts = includeArchive ? allPosts : currentPosts;
   let blueskyPosts: BlueskyPost[] = [];
-  let results: JournalEntry[] = articleEntries(posts);
+  let results: JournalEntry[] = articleEntries(currentPosts);
   let searching = false;
   let timer: ReturnType<typeof setTimeout>;
   let searchInput: HTMLInputElement;
@@ -33,6 +39,26 @@
   });
 
   onMount(() => {
+    // ?archive=1 keeps the choice when someone comes back from an archived article or shares the link
+    if (hasArchive && page.url.searchParams.get("archive") === "1") {
+      includeArchive = true;
+      refresh();
+    }
+  });
+
+  function toggleArchive() {
+    const url = new URL(page.url);
+    if (includeArchive) url.searchParams.set("archive", "1"); else url.searchParams.delete("archive");
+    replaceState(url, page.state);
+    refresh();
+  }
+
+  function refresh() {
+    clearTimeout(timer);
+    void run(query);
+  }
+
+  onMount(() => {
     const focusSearch = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -45,17 +71,21 @@
 
   const matchingSocial = (term: string) => blueskyPosts.filter((post) => !term || post.text.toLowerCase().includes(term));
 
+  async function run(value: string) {
+    searching = true;
+    const archive = includeArchive;
+    const term = value.trim().toLowerCase();
+    const articles = await searchArticles(locale, value, { includeArchived: archive });
+    if (value !== query || archive !== includeArchive) return;   // a newer search has started
+    results = term ? [...articleEntries(articles), ...matchingSocial(term)] : sortJournalEntries([...articleEntries(articles), ...matchingSocial(term)]);
+    searching = false;
+  }
+
   function queueSearch() {
     clearTimeout(timer);
     searching = true;
     const value = query;
-    timer = setTimeout(async () => {
-      const term = value.trim().toLowerCase();
-      const articles = await searchArticles(locale, value);
-      if (value !== query) return;   // a newer search has started
-      results = term ? [...articleEntries(articles), ...matchingSocial(term)] : sortJournalEntries([...articleEntries(articles), ...matchingSocial(term)]);
-      searching = false;
-    }, 120);
+    timer = setTimeout(() => void run(value), 120);
   }
 </script>
 
@@ -71,10 +101,15 @@
   <header class="intro">
     <p class="eyebrow">{t.journal.archive} / {String(results.length).padStart(2, "0")}</p>
     <h1><RevealText text={t.journal.heading1} /><br /><span class="serif-accent"><RevealText text={t.journal.heading2} start={1} /></span></h1>
+    <div class="search">
     <label for="journal-search">{t.journal.searchLabel}</label>
     <div class="search-row">
       <span aria-hidden="true">⌕</span>
       <input id="journal-search" bind:this={searchInput} type="search" placeholder={t.common.searchPlaceholder} bind:value={query} oninput={queueSearch} autocomplete="off" aria-keyshortcuts="Meta+K Control+K" />
+    </div>
+    {#if hasArchive}
+      <label class="archive-toggle"><input type="checkbox" bind:checked={includeArchive} onchange={toggleArchive} /> {t.journal.includeArchive}</label>
+    {/if}
     </div>
   </header>
 
@@ -85,7 +120,7 @@
         <a href={post.url} target={post.kind === "bluesky" ? "_blank" : undefined} rel={post.kind === "bluesky" ? "noreferrer" : undefined}>
           <span class="number">{String(results.length - index).padStart(2, "0")}</span>
           <span class="copy">
-            <span class="meta">{post.displayDate} · {#if post.kind === "bluesky"}<BlueskyMark size={13} /> Bluesky{:else}{post.tags.join(" / ")}{/if}</span>
+            <span class="meta">{post.displayDate} · {#if post.kind === "bluesky"}<BlueskyMark size={13} /> Bluesky{:else}{post.tags.join(" / ")}{#if post.archived}<span class="archived-tag">{t.journal.archivedTag}</span>{/if}{/if}</span>
             {#if post.kind === "bluesky"}
               <span class="title social-post">{post.text}</span>
               <span class="summary">@nkostic.bsky.social</span>
@@ -101,7 +136,6 @@
       <li class="empty">{t.journal.empty(query)}</li>
     {/each}
   </ol>
-  {#if hasArchive}<p class="archive-link"><a href={i18n.path("/archive/")}>{t.archive.link} <span aria-hidden="true">→</span></a></p>{/if}
 </main>
 
 <style>
@@ -120,6 +154,7 @@
   .eyebrow { align-self: start; margin: 0; }
   h1 { margin: 0; font-size: clamp(72px, 10vw, 150px); line-height: .78; letter-spacing: -.085em; text-transform: uppercase; }
   label { display: block; margin-bottom: 12px; }
+  .search { min-width: 0; }
   .search-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; border-bottom: 2px solid; }
   .search-row > span:first-child { font-size: 28px; }
   input { min-width: 0; padding: 14px 0; border: 0; background: transparent; font: inherit; font-size: 20px; }
@@ -137,7 +172,9 @@
   .post-list a:hover .summary { color: var(--on-ink-muted); }
   .arrow { font-size: 26px; }
   .empty { padding: 40px; }
-  .archive-link { margin: 28px 0 0; text-align: right; text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+  .archive-toggle { display: inline-flex; align-items: center; gap: 10px; margin: 16px 0 0; cursor: pointer; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+  .archive-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+  .archived-tag { margin-left: 8px; padding: 2px 6px; border: 1px solid; border-radius: 999px; font-size: 9px; letter-spacing: .12em; }
   @media (max-width: 850px) { .intro { grid-template-columns: 1fr 1fr; } .eyebrow { grid-column: 1 / -1; } }
   @media (max-width: 680px) {
     .site-header { min-height: 72px; padding: 0 18px; grid-template-columns: 1fr 1fr; }

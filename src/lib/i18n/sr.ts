@@ -35,7 +35,7 @@ export const sr: Messages = {
     intro: "Ja sam Nenad, softverski inženjer iz Calgaryja. Pravim softver uz pomoć velikih jezičkih modela i pomažem organizacijama da ostvare svoje ciljeve.",
     currently: "Trenutno Principal Software Engineer u kompaniji Questrade.",
     moreAbout: "Više o meni →",
-    searchEyebrow: "Pretraga arhive",
+    searchEyebrow: "Pretraga dnevnika",
     searchHeading: "Pronađite belešku.",
     searchLabel: "Pretraži članke",
     noResults: (query: string) => `Nema beleški za „${query}“.`,
@@ -67,10 +67,12 @@ export const sr: Messages = {
     title: "Dnevnik",
     description: "Beleške o softverskom inženjerstvu, AI alatima, karijeri i životu daleko od radnog stola, Nenad Kostić.",
     headerLabel: "Nezavisni programerski dnevnik",
-    archive: "Arhiva",
+    archive: "Beleške",
     heading1: "Terenske",
     heading2: "beleške.",
-    searchLabel: "Pretraži arhivu",
+    searchLabel: "Pretraži dnevnik",
+    includeArchive: "Uključi arhivu",
+    archivedTag: "Arhivirano",
     notesFound: (count: number) => {
       const category = pluralRules.select(count);
       const noun = category === "one" ? "beleška" : category === "few" ? "beleške" : "beleški";
@@ -84,17 +86,6 @@ export const sr: Messages = {
     backToJournal: "Nazad na dnevnik",
     unavailable: "Članak nije dostupan.",
     archivedNotice: "Ovaj članak je arhiviran. Ostaje ovde da linkovi i dalje rade, ali može biti zastareo.",
-  },
-  archive: {
-    link: "Arhiva",
-    title: "Arhiva",
-    description: "Stariji članci Nenada Kostića koji više nisu na spisku u dnevniku.",
-    headerLabel: "Arhiva",
-    eyebrow: "Povučeno iz dnevnika",
-    heading: "Arhiva.",
-    intro: "Starije beleške koje više nisu na spisku u dnevniku. Ostaju dostupne da postojeći linkovi i dalje rade.",
-    back: "Nazad na dnevnik",
-    empty: "Još ništa nije arhivirano.",
   },
   bluesky: {
     title: "Bluesky",

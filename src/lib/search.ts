@@ -1,5 +1,5 @@
 import type { Locale } from "$lib/i18n";
-import { getPosts, type Post } from "$lib/posts";
+import { getAllPosts, getPosts, type Post } from "$lib/posts";
 
 // Full-text search in the browser. Article text is only downloaded the first time someone searches.
 const sources = import.meta.glob("./content/posts/*.md", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;
@@ -23,7 +23,7 @@ function loadBodies(locale: Locale) {
   let pending = bodies.get(locale);
   if (!pending) {
     const suffix = locale === "en" ? "" : `.${locale}`;
-    pending = Promise.all(getPosts(locale).map(async (post) => {
+    pending = Promise.all(getAllPosts(locale).map(async (post) => {
       const load = sources[`./content/posts/${post.slug}${suffix}.md`];
       return [post.slug, load ? fold(toText(await load())) : ""] as const;
     })).then((entries) => new Map(entries));
@@ -35,9 +35,10 @@ function loadBodies(locale: Locale) {
 /**
  * Searches the title, summary, tags and full text of the locale's articles. Every word of the query must
  * appear somewhere. Matches in the title or tags rank above matches only in the text. Empty query: all articles.
+ * Archived articles are left out unless `includeArchived` is set (only the journal page offers that).
  */
-export async function searchArticles(locale: Locale, value: string): Promise<Post[]> {
-  const posts = getPosts(locale);
+export async function searchArticles(locale: Locale, value: string, { includeArchived = false } = {}): Promise<Post[]> {
+  const posts = includeArchived ? getAllPosts(locale) : getPosts(locale);
   const words = fold(value).split(/\s+/u).filter(Boolean);
   if (!words.length) return posts;
   const text = await loadBodies(locale);
