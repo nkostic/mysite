@@ -50,7 +50,7 @@ Shallow routing can improve interfaces such as mobile dialogs because it updates
 
 ## Vite 5
 
-<img src="/rundown2023/vite.png" alt="Vite logo">
+<img class="logo" src="/rundown2023/vite.png" alt="Vite logo">
 
 Vite is fast, simple to configure, and useful across many JavaScript projects. Version 5 added Rollup 4, improved TypeScript support, and tightened error handling.
 
@@ -84,7 +84,7 @@ Daniel Rosenwasser's [TypeScript 5.0 announcement](https://devblogs.microsoft.co
 
 ## Playwright
 
-<img src="/rundown2023/playwright.png" alt="Playwright logo">
+<img class="logo" src="/rundown2023/playwright.png" alt="Playwright logo">
 
 [Playwright](https://playwright.dev/) is my favourite browser automation tool. I use it for component tests and full end-to-end suites. The visual test runner added in 2023 made debugging much easier.
 
@@ -92,7 +92,7 @@ Daniel Rosenwasser's [TypeScript 5.0 announcement](https://devblogs.microsoft.co
 
 ## Browsers
 
-<img src="/rundown2023/Browsers2023.png" alt="Browser logos used in 2023">
+<img class="logo wide" src="/rundown2023/Browsers2023.png" alt="Browser logos used in 2023">
 
 I used Arc to organize everyday browsing, Brave for research, and Edge for much of my development work. Chrome and Firefox remained essential test targets. WebKit also had a strong year, especially for new CSS support.
 
@@ -102,7 +102,7 @@ Jen Simmons covered the most useful WebKit changes in her [WWDC23 session](https
 
 ## Tailwind and shadcn/ui
 
-<img src="/rundown2023/Tailwind_logo.png" alt="Tailwind CSS logo">
+<img class="logo" src="/rundown2023/Tailwind_logo.png" alt="Tailwind CSS logo">
 
 [shadcn/ui](https://ui.shadcn.com/) became my preferred way to build reusable components with [Tailwind CSS](https://tailwindcss.com/). I also enjoyed seeing the Svelte community build [shadcn-svelte](https://www.shadcn-svelte.com/).
 
@@ -110,31 +110,31 @@ Jen Simmons covered the most useful WebKit changes in her [WWDC23 session](https
 
 ## Figma and Photoshop
 
-<img src="/rundown2023/figmap.png" alt="Figma interface">
+<img class="logo wide" src="/rundown2023/figmap.png" alt="Figma and Photoshop logos">
 
 Figma remained my main design and prototyping tool. Photoshop's new AI tools also convinced me to keep my subscription after I had considered replacing it.
 
 ## Node and Bun
 
-<img src="/rundown2023/nodejs-logo-svgrepo-com.svg" alt="Node.js logo">
+<img class="logo" src="/rundown2023/nodejs-logo-svgrepo-com.svg" alt="Node.js logo">
 
 Several old Node.js releases reached end of life in 2023, while versions 18 and 20 became the practical choices for current projects.
 
 Bun 1.0 also arrived. Its startup speed, built-in TypeScript support, and SQLite integration made it fun to use for small experiments.
 
-<img src="/rundown2023/bunlogo.svg" alt="Bun logo">
+<img class="logo" src="/rundown2023/bunlogo.svg" alt="Bun logo">
 
 ## GitHub, VS Code, and Copilot
 
-<img src="/rundown2023/githubcopilot.webp" alt="GitHub Copilot interface">
+<img class="logo wide" src="/rundown2023/githubcopilot.webp" alt="GitHub Copilot logo">
 
 GitHub is still one of my favourite places on the web because I can learn directly from working code. VS Code remains my main editor. I use the [VSCode Neovim extension](https://github.com/vscode-neovim/vscode-neovim) to practise keyboard-driven editing and [GitHub Copilot](https://copilot.github.com/) for repetitive code.
 
-<img src="/rundown2023/vscode.png" alt="Visual Studio Code logo">
+<img class="logo" src="/rundown2023/vscode.png" alt="Visual Studio Code logo">
 
 ## Large language models
 
-<img src="/rundown2023/chatgpt.png" alt="ChatGPT interface">
+<img class="logo" src="/rundown2023/chatgpt.png" alt="ChatGPT logo">
 
 Large language models moved from research demos into my daily work in 2023. I used ChatGPT for drafting, debugging, and exploring unfamiliar topics. It was useful, but its confident mistakes meant I still had to check the output carefully.
 

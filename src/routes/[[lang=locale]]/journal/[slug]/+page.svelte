@@ -68,6 +68,12 @@
   .prose :global(h3) { margin-top: 2em; font-family: Inter, sans-serif; font-size: 26px; letter-spacing: -.03em; }
   .prose :global(a) { text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .prose :global(img) { width: calc(100% + 160px); max-width: calc(100vw - 48px); height: auto; margin: 2.5em 0 2.5em 50%; transform: translateX(-50%); filter: saturate(.75); }
+  /* Logos sit at a modest, consistent height instead of spanning the column like photos and screenshots. */
+  .prose :global(img.logo) { display: block; width: auto; height: clamp(88px, 11vw, 128px); max-width: 100%; margin: 2.2em auto; transform: none; object-fit: contain; filter: none; }
+  .prose :global(img.logo.wide) { height: clamp(64px, 8vw, 96px); }
+  /* in dark mode, logos drawn for light backgrounds get a small paper plate */
+  :global(:root[data-theme="dark"]) .prose :global(img.logo) { padding: 16px; max-width: calc(100% - 32px); background: #f5f4ef; box-sizing: content-box; border-radius: 4px; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme="light"])) .prose :global(img.logo) { padding: 16px; max-width: calc(100% - 32px); background: #f5f4ef; box-sizing: content-box; border-radius: 4px; } }
   .prose :global(iframe) { width: 100%; max-width: 100%; border: 0; aspect-ratio: 16 / 9; height: auto; }
   .prose :global(pre) { width: 100%; max-width: 100%; overflow-x: auto; padding: 24px; background: var(--code-bg); color: var(--code-ink); font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
   .prose :global(code) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; }
@@ -82,7 +88,7 @@
     .article-header { padding-top: 70px; }
     .summary { margin-top: 34px; }
     .prose { padding: 48px 0 80px; }
-    .prose :global(img) { width: 100%; max-width: 100%; margin: 2em 0; transform: none; }
+    .prose :global(img:not(.logo)) { width: 100%; max-width: 100%; margin: 2em 0; transform: none; }
     .prose :global(div) { max-width: 100%; }
     footer { margin: 0 18px; }
   }
