@@ -1,3 +1,4 @@
+import postMeta from "virtual:post-meta";
 import { defaultLocale, formatDate, localizePath, type Locale } from "$lib/i18n";
 
 export type Post = {
@@ -17,8 +18,6 @@ type Translation = { title: string; summary: string; tags: string[] };
 type PostSource = {
   slug: string;
   date: string;
-  /** Set to true to retire an article from the listings without breaking its URL. */
-  archived?: boolean;
   translations: Record<Locale, Translation>;
 };
 
@@ -141,6 +140,11 @@ const sources: PostSource[] = [
 /** Every slug that has a page, archived or not. Routes, redirects and the sitemap use this so old links keep working. */
 export const slugs = sources.map((source) => source.slug);
 
+// Front matter of the English article files. `archived: true` there retires an article (in every
+// language) from the home page, journal, feed and search without breaking its URL.
+// The flag is read at build time (see postMeta in vite.config.ts), so article content stays out of this module.
+const isArchived = (slug: string) => postMeta[slug]?.archived === true;
+
 function build(locale: Locale): Post[] {
   return sources.map((source) => ({
     slug: source.slug,
@@ -148,7 +152,7 @@ function build(locale: Locale): Post[] {
     date: source.date,
     displayDate: formatDate(locale, source.date),
     url: localizePath(locale, `/journal/${source.slug}/`),
-    archived: source.archived === true,
+    archived: isArchived(source.slug),
     ...source.translations[locale],
   }));
 }
@@ -162,7 +166,7 @@ export function getArchivedPosts(locale: Locale = defaultLocale): Post[] {
   return build(locale).filter((post) => post.archived);
 }
 
-export const hasArchive = sources.some((source) => source.archived);
+export const hasArchive = sources.some((source) => isArchived(source.slug));
 
 /** Looks up any article, including archived ones, so their pages keep rendering. */
 export function getPost(locale: Locale, slug: string): Post | undefined {

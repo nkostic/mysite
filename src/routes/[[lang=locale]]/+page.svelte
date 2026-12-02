@@ -136,7 +136,7 @@
 
     <div class="posts-panel">
       <div class="section-heading">
-        <p class="eyebrow">{t.home.latestEyebrow}</p>
+        <p class="eyebrow">{t.home.latestEyebrow(Math.min(feed.length, 3))}</p>
         <a href={i18n.path("/journal/")}>{t.common.allNotes} <span aria-hidden="true">↗</span></a>
       </div>
 

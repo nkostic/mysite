@@ -1,6 +1,7 @@
 ---
 title: My web development tools for 2022
 date: 2022-02-02
+archived: true
 ---
 
 These are the web development tools I picked up in 2021 and kept using in 2022.

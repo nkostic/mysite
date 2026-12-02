@@ -37,4 +37,4 @@ The static site is written to `dist/client` and served by a Cloudflare Worker wi
 
 ## Archiving an article
 
-Add `archived: true` to the article's entry in `src/lib/posts.ts`. It disappears from the home page, journal, RSS feed and search, but its URL (and the old `/blog/<slug>` redirect) keeps working. The article page shows an "archived" notice, and a link to `/archive/` (`/sr/archive/`) appears on the journal page listing every archived article. Archived articles stay in the sitemap.
+Add `archived: true` to the front matter of the English article file (`src/lib/content/posts/<slug>.md`); it applies to every language. The flag is read at build time by the `postMeta` plugin in `vite.config.ts`. Restart the dev server after changing it. It disappears from the home page, journal, RSS feed and search, but its URL (and the old `/blog/<slug>` redirect) keeps working. The article page shows an "archived" notice, and a link to `/archive/` (`/sr/archive/`) appears on the journal page listing every archived article. Archived articles stay in the sitemap.

@@ -35,7 +35,7 @@ export const en = {
     searchHeading: "Find a field note.",
     searchLabel: "Search articles",
     noResults: (query: string) => `No notes found for "${query}".`,
-    latestEyebrow: "Latest writing / 03",
+    latestEyebrow: (count: number) => `Latest writing / ${String(count).padStart(2, "0")}`,
     elsewhere: "Elsewhere",
     socialAria: "Social links",
   },

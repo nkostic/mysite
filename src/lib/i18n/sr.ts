@@ -39,7 +39,7 @@ export const sr: Messages = {
     searchHeading: "Pronađite belešku.",
     searchLabel: "Pretraži članke",
     noResults: (query: string) => `Nema beleški za „${query}“.`,
-    latestEyebrow: "Najnovije / 03",
+    latestEyebrow: (count: number) => `Najnovije / ${String(count).padStart(2, "0")}`,
     elsewhere: "Na drugim mestima",
     socialAria: "Društvene mreže",
   },

@@ -1,6 +1,7 @@
 ---
 title: A new site
 date: 2021-07-15
+archived: true
 ---
 
 I launched this site today. I had postponed the work for far too long, but it is finally online.

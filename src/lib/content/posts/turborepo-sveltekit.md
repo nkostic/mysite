@@ -1,6 +1,7 @@
 ---
 title: Turborepo with Svelte
 date: 2022-04-17
+archived: true
 ---
 
 Updated April 22, 2022.
