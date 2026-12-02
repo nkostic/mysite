@@ -52,7 +52,7 @@ export const sr: Messages = {
     heading2: "ja sam Nenad.",
     photoAlt: "Nenad Kostić",
     storyHeading: "Karijera posvećena razvoju softverskih sistema u različitim industrijama.",
-    story1: "Ja sam softverski inženjer iz Calgaryja. Projektujem i pravim softverske sisteme, sve češće uz pomoć velikih jezičkih modela, i pomažem organizacijama da svoje ciljeve pretvore u proizvode koji rade.",
+    story1: "Ja sam softverski inženjer iz Calgaryja. Završio sam Visoku školu elektrotehnike i računarstva strukovnih studija u Beogradu i tamo započeo karijeru kao web programer. Danas projektujem i gradim distribuirane sisteme u oblaku uz TypeScript i Node.js, sve češće uz pomoć velikih jezičkih modela, i pomažem organizacijama da svoje ciljeve pretvore u proizvode koji rade.",
     story2: "Radim kao Principal Software Engineer u kompaniji Questrade, gde vodim projektovanje i razvoj modernih finansijskih sistema. Bavim se arhitekturom i tehničkim pravcem, i pomažem timovima da donose dobre odluke i isporučuju. Radim uz AI alate kao što su Claude, Codex i Gemini, pa više vremena posvećujem dizajnu i procenama, a manje rutinskom kodu.",
     timelineAria: "Radna biografija",
     timeline: [
@@ -60,7 +60,8 @@ export const sr: Messages = {
       { when: "2025", company: "Neo Financial", text: "Staff Software Developer na bankarskim proizvodima u kanadskom startap timu." },
       { when: "2024", company: "Lumenalta", text: "Radio sam sa izvanrednim ljudima u potpuno udaljenoj organizaciji sa inspirativnom kulturom." },
       { when: "Ranije", company: "Worldplay / Vidflex", text: "Nekoliko godina sam bio Senior Front End Engineer na video platformi koja je rasla." },
-      { when: "Ranije", company: "Frontech Solutions", text: "Projektovao sam i razvio sisteme za upravljanje životnim ciklusom proizvoda (PLM) za velike brendove obuće i odeće. Projektovao sam i vodio razvoj platformi za aukcije uživo za automobile i industrijska vozila, na webu i mobilnim uređajima." },
+      { when: "Ranije", company: "Frontech Solutions", text: "Projektovao sam i razvio sisteme za upravljanje životnim ciklusom proizvoda (PLM) za velike brendove obuće i odeće. Projektovao sam i vodio razvoj platformi za aukcije uživo za automobile i industrijska vozila: od web i mobilnih frontenda, preko backend sistema u oblaku i na sopstvenoj infrastrukturi, do strimovanja podataka u realnom vremenu." },
+      { when: "Početak", company: "Beograd, Srbija", text: "Diplomirao sam elektrotehniku i računarstvo i započeo karijeru kao web programer." },
     ],
   },
   journal: {

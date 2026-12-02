@@ -48,7 +48,7 @@ export const en = {
     heading2: "I'm Nenad.",
     photoAlt: "Nenad Kostic",
     storyHeading: "A career building software systems across industries.",
-    story1: "I'm a software engineer based in Calgary. I design and build software systems, increasingly with large language models, and help organizations turn their goals into working products.",
+    story1: "I'm a software engineer based in Calgary. I graduated from the School of Electrical and Computer Engineering of Applied Studies in Belgrade, Serbia, and started my career there as a web developer. Today I design and build distributed systems in the cloud with TypeScript and Node.js, increasingly alongside large language models, and help organizations turn their goals into working products.",
     story2: "I'm a Principal Software Engineer at Questrade, where I lead the design and development of modern financial systems. My work centres on architecture, technical direction, and helping teams make sound decisions and deliver. I build alongside AI tools such as Claude, Codex, and Gemini, which leaves more time for design and judgement and less for routine code.",
     timelineAria: "Career history",
     timeline: [
@@ -56,7 +56,8 @@ export const en = {
       { when: "2025", company: "Neo Financial", text: "Staff Software Developer working on banking products with a Canadian startup team." },
       { when: "2024", company: "Lumenalta", text: "Worked alongside brilliant people in a fully remote organization with an inspiring culture." },
       { when: "Earlier", company: "Worldplay / Vidflex", text: "Spent several years as a Senior Front End Engineer developing a growing video platform." },
-      { when: "Earlier", company: "Frontech Solutions", text: "Architected and built product lifecycle management (PLM) systems for major footwear and apparel brands. Designed and led development of live auction platforms for automotive and industrial vehicles, on web and mobile." },
+      { when: "Earlier", company: "Frontech Solutions", text: "Architected and built product lifecycle management (PLM) systems for major footwear and apparel brands. Designed and led development of live auction platforms for automotive and industrial vehicles, spanning web and mobile frontends, cloud and on-premises backends, and real-time data streaming." },
+      { when: "Beginnings", company: "Belgrade, Serbia", text: "Graduated in electrical and computer engineering and started my career as a web developer." },
     ],
   },
   journal: {
