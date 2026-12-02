@@ -4,6 +4,9 @@
   import BlueskyMark from "$lib/BlueskyMark.svelte";
   import RevealText from "$lib/RevealText.svelte";
   import { galleryImages } from "$lib/gallery.svelte";
+  import JourneyGlobe from "$lib/JourneyGlobe.svelte";
+  import { countUp } from "$lib/count-up";
+  import { distanceKm, formatCoordinate, places, type PlaceId } from "$lib/journey";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
   import { articleEntries, fetchBlueskyPosts, sortJournalEntries, type JournalEntry } from "$lib/bluesky";
@@ -18,6 +21,9 @@
 
   let feed: JournalEntry[] = articleEntries(posts);
   let cinema: HTMLElement;
+  let focusPlace: PlaceId | null = null;
+  const km = Math.round(distanceKm(places[0], places[1]));
+  const formatKm = (value: number) => new Intl.NumberFormat(i18n.locale === "sr" ? "sr-Latn" : "en-US").format(value);
 
   // Photos from outside, in /static images/outside (web sizes, metadata stripped). Text lives in i18n.
   const outside = [
@@ -130,6 +136,35 @@
     <aside class="profile" aria-label={t.home.photoAlt}>
       <AsciiPortrait class="profile-photo" src="/nenadkostic-2023.jpeg" alt={t.home.photoAlt} width={640} height={800} />
     </aside>
+  </section>
+
+  <section class="journey" aria-labelledby="journey-title">
+    <div class="journey-head">
+      <p class="eyebrow">{t.home.journeyLabel(places.length)}</p>
+      <h2 id="journey-title"><RevealText text={t.home.journeyHeading1} /> <span class="serif-accent"><RevealText text={t.home.journeyHeading2} start={2} /></span></h2>
+      <p class="journey-intro">{t.home.journeyIntro}</p>
+    </div>
+    <div class="journey-body">
+      <dl class="journey-stats">
+        <div><dt>{t.home.journeyDistance}</dt><dd><span aria-hidden="true" use:countUp={{ value: km, format: formatKm }}>{formatKm(km)}</span><span class="sr-only">{formatKm(km)}</span></dd></div>
+        <div><dt>{t.home.journeySince}</dt><dd>2020</dd></div>
+        <div><dt>{t.home.journeyPlacesLabel}</dt><dd>{String(places.length).padStart(2, "0")}</dd></div>
+      </dl>
+      <div class="journey-globe"><JourneyGlobe focus={focusPlace} bands={t.home.journeyBands} coords={t.home.journeyCoords} /></div>
+      <ol class="journey-places" aria-label={t.home.journeyPlacesLabel}>
+        {#each places as place}
+          {@const text = t.home.journeyPlaces[place.id]}
+          <li>
+            <button type="button" aria-pressed={focusPlace === place.id} onclick={() => (focusPlace = place.id)}>
+              <span class="dot" class:home={place.home} aria-hidden="true"></span>
+              <span class="name">{text.name}<small>{text.note}</small></span>
+              <span class="coords">{formatCoordinate(place)}</span>
+            </button>
+          </li>
+        {/each}
+      </ol>
+    </div>
+    <p class="journey-hint">{t.home.journeyHint}</p>
   </section>
 
   <section class="journal" id="journal" aria-labelledby="journal-title">
@@ -334,6 +369,31 @@
   .profile { padding: 18px; background: var(--panel); }
   .profile :global(.profile-photo) { width: 100%; height: 100%; min-height: 480px; }
 
+  /* Journey: stats, the globe and the list of places that steers it. */
+  .journey { margin: 16px 48px 0; padding: 88px 0 40px; }
+  .journey-head { display: grid; grid-template-columns: 1.18fr .82fr; gap: 16px 32px; align-items: end; margin-bottom: 24px; }
+  .journey-head .eyebrow { grid-column: 1 / -1; margin-bottom: 18px; }
+  .journey-head h2 { margin: 0; font-size: clamp(44px, 5.4vw, 92px); line-height: .9; letter-spacing: -.06em; text-transform: uppercase; }
+  .journey-head h2 .serif-accent { font-size: 1.06em; }
+  .journey-intro { margin: 0; max-width: 440px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .journey-body { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(320px, 1.5fr) minmax(240px, .9fr); gap: 24px; align-items: center; }
+  .journey-globe { min-width: 0; }
+  .journey-stats { margin: 0; display: grid; gap: 0; }
+  .journey-stats div { display: flex; flex-direction: column-reverse; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .journey-stats dd { margin: 0; font-size: clamp(40px, 4.2vw, 68px); font-weight: 800; line-height: .95; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .journey-stats dt, .journey-places .coords, .journey-hint { color: var(--muted); font: 500 10px/1.3 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  .journey-places { margin: 0; padding: 0; list-style: none; }
+  .journey-places li { border-top: 1px solid var(--line); }
+  .journey-places li:last-child { border-bottom: 1px solid var(--line); }
+  .journey-places button { width: 100%; min-height: 44px; padding: 10px 0; display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .journey-places .name { display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+  .journey-places small { color: var(--muted); font-size: 11px; font-weight: 400; letter-spacing: 0; }
+  .journey-places .dot { width: 8px; height: 8px; border-radius: 50%; background: #4f6bff; transition: transform .25s ease; }
+  .journey-places .dot.home { background: transparent; border: 2px solid currentColor; }
+  .journey-places button:hover .name, .journey-places button[aria-pressed="true"] .name { color: #6f86ff; }
+  .journey-places button[aria-pressed="true"] .dot { transform: scale(1.6); }
+  .journey-hint { margin: 18px 0 0; text-align: center; }
+
   /* Outside: six photos, opening in the image viewer. */
   .outside { padding: 72px 0 24px; }
   .outside-head { display: grid; grid-template-columns: 1.18fr .82fr; gap: 16px; align-items: end; margin-bottom: 28px; }
@@ -394,12 +454,21 @@
 
   @media (max-width: 1100px) {
     .about-row, .journal { grid-template-columns: 1fr; }
+    .journey-body { grid-template-columns: 1fr; }
+    .journey-globe { order: -1; width: min(100%, 620px); margin: 0 auto; }
+    .journey-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .journey-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+    .journey-places li:last-child { border-bottom: 0; }
     .profile :global(.profile-photo) { min-height: 0; height: 520px; }
   }
   @media (max-width: 680px) {
     .site-header { min-height: 72px; padding: 0 18px; grid-template-columns: 1fr 1fr; }
     .site-header p { display: none; }
-    .about-row, .journal, .outside { margin: 8px 18px 0; }
+    .about-row, .journal, .outside, .journey { margin: 8px 18px 0; }
+    .journey { padding-top: 56px; }
+    .journey-head { grid-template-columns: 1fr; }
+    .journey-stats dd { font-size: clamp(28px, 9vw, 40px); }
+    .journey-places { grid-template-columns: 1fr; }
     .about-row, .journal { gap: 8px; }
     .hero-copy { left: 18px; right: 18px; bottom: 76px; }
     h1 { font-size: clamp(40px, 14.5vw, 92px); }
