@@ -1,6 +1,7 @@
 <script lang="ts">
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
+  import RevealText from "$lib/RevealText.svelte";
   import { i18n } from "$lib/i18n/state.svelte";
   import { getArchivedPosts } from "$lib/posts";
 
@@ -19,7 +20,7 @@
 <main id="main-content" tabindex="-1">
   <header class="intro">
     <p class="eyebrow">{t.archive.eyebrow} / {String(posts.length).padStart(2, "0")}</p>
-    <h1>{t.archive.heading}</h1>
+    <h1><span class="serif-accent"><RevealText text={t.archive.heading} /></span></h1>
     <p class="lede">{t.archive.intro}</p>
   </header>
 

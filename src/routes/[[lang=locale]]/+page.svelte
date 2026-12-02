@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import AsciiPortrait from "$lib/AsciiPortrait.svelte";
   import BlueskyMark from "$lib/BlueskyMark.svelte";
+  import RevealText from "$lib/RevealText.svelte";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
   import { articleEntries, fetchBlueskyPosts, sortJournalEntries, type JournalEntry } from "$lib/bluesky";
@@ -81,17 +83,12 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="eyebrow">{t.home.eyebrow}</p>
-      <h1 id="hero-title">{t.home.heroLine1} <span>&amp;</span><br />{t.home.heroLine2}</h1>
+      <h1 id="hero-title"><RevealText text={t.home.heroLine1} /> <span class="serif-accent"><RevealText text="&" start={1} /></span><br /><span class="serif-accent"><RevealText text={t.home.heroLine2} start={2} /></span></h1>
       <p class="hero-note">{t.home.heroNote}</p>
     </div>
 
     <aside class="profile" aria-label={t.home.aboutAria}>
-      <img
-        src="/nenadkostic-2023.jpeg"
-        alt={t.home.photoAlt}
-        width="640"
-        height="800"
-      />
+      <AsciiPortrait class="profile-photo" src="/nenadkostic-2023.jpeg" alt={t.home.photoAlt} width={640} height={800} />
       <div>
         <p class="eyebrow light">{t.home.aboutLabel}</p>
         <p class="intro">{t.home.intro}</p>
@@ -245,7 +242,7 @@
     font-weight: 750;
     letter-spacing: .16em;
   }
-  .eyebrow.light { color: var(--on-ink-muted); }
+  .eyebrow.light { color: var(--on-panel-muted); }
   h1 {
     margin: 32px 0;
     font-size: clamp(72px, 9vw, 150px);
@@ -254,7 +251,7 @@
     text-transform: uppercase;
     font-weight: 800;
   }
-  h1 span { font-weight: 300; }
+  h1 .serif-accent { font-size: 1.08em; line-height: .8; }
   .hero-note {
     max-width: 490px;
     margin: 0 0 0 42%;
@@ -263,49 +260,43 @@
     letter-spacing: -.025em;
   }
   .profile {
-    background: var(--ink);
-    color: var(--on-ink);
+    background: var(--panel);
+    color: var(--on-panel);
     padding: 18px;
     display: grid;
     grid-template-columns: minmax(140px, .82fr) 1fr;
     gap: 26px;
   }
-  .profile img {
-    width: 100%;
-    height: 100%;
-    min-height: 390px;
-    object-fit: cover;
-    filter: grayscale(1) contrast(1.08);
-  }
+  .profile :global(.profile-photo) { width: 100%; height: 100%; min-height: 390px; }
   .profile > div { display: flex; flex-direction: column; justify-content: space-between; padding: 18px 6px 10px 0; }
   .intro { margin: auto 0; font-size: clamp(19px, 1.6vw, 27px); line-height: 1.08; letter-spacing: -.04em; }
-  .profile-detail { color: var(--on-ink-muted); font-size: 13px; line-height: 1.45; margin: 0; }
+  .profile-detail { color: var(--on-panel-muted); font-size: 13px; line-height: 1.45; margin: 0; }
   .profile-detail a { text-underline-offset: 3px; }
 
   .journal { margin-top: 16px; align-items: stretch; }
-  .search-panel { min-height: 460px; padding: 36px; background: var(--ink); color: var(--on-ink); }
+  .search-panel { min-height: 460px; padding: 36px; background: var(--panel); color: var(--on-panel); }
   .search-panel h2 { margin: 70px 0 30px; font-size: clamp(42px, 4.5vw, 72px); line-height: .95; letter-spacing: -.06em; }
-  .search-box label { display: block; margin-bottom: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--on-ink-muted); }
-  .input-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; border-bottom: 2px solid var(--on-ink); }
+  .search-box label { display: block; margin-bottom: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--on-panel-muted); }
+  .input-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; border-bottom: 2px solid var(--on-panel); }
   .input-row > span { font-size: 30px; transform: translateY(-2px); }
   input {
     width: 100%;
     padding: 15px 0 17px;
     border: 0;
     background: transparent;
-    color: var(--on-ink);
+    color: var(--on-panel);
     font: inherit;
     font-size: clamp(18px, 2vw, 28px);
   }
-  input::placeholder { color: var(--on-ink-placeholder); opacity: 1; }
-  kbd { border: 1px solid var(--on-ink-line-2); border-radius: 3px; padding: 5px 7px; color: var(--on-ink-muted); font-family: inherit; font-size: 10px; }
+  input::placeholder { color: var(--on-panel-placeholder); opacity: 1; }
+  kbd { border: 1px solid var(--on-panel-line-2); border-radius: 3px; padding: 5px 7px; color: var(--on-panel-muted); font-family: inherit; font-size: 10px; }
   .search-results { margin-top: 14px; min-height: 88px; }
   .search-results ul { list-style: none; padding: 0; margin: 0; }
-  .search-results li + li { border-top: 1px solid var(--on-ink-line); }
+  .search-results li + li { border-top: 1px solid var(--on-panel-line); }
   .search-results a { padding: 10px 0; display: flex; justify-content: space-between; text-decoration: none; }
   .search-results a:hover span:first-child { text-decoration: underline; text-underline-offset: 4px; }
-  .search-status, .search-error { color: var(--on-ink-muted); font-size: 13px; }
-  .search-error { color: var(--danger-on-ink); }
+  .search-status, .search-error { color: var(--on-panel-muted); font-size: 13px; }
+  .search-error { color: var(--danger-on-panel); }
 
   .posts-panel { border: 2px solid var(--ink); }
   .section-heading { min-height: 84px; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid; }
@@ -344,7 +335,7 @@
     h1 { font-size: clamp(62px, 20vw, 92px); }
     .hero-note { margin-left: 24%; }
     .profile { grid-template-columns: 1fr; padding: 12px; }
-    .profile img { height: 380px; min-height: 0; }
+    .profile :global(.profile-photo) { height: 380px; min-height: 0; }
     .profile > div { min-height: 280px; padding: 16px 6px 8px; }
     .search-panel { min-height: 410px; padding: 28px 20px; }
     .search-panel h2 { margin-top: 55px; }

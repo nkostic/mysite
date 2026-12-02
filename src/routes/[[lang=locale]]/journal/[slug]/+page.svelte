@@ -4,6 +4,7 @@
   import { galleryImages } from "$lib/gallery.svelte";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
+  import RevealText from "$lib/RevealText.svelte";
   import { SITE_ORIGIN } from "$lib/i18n";
   import { i18n } from "$lib/i18n/state.svelte";
   import { siteConfig } from "$lib/site-config";
@@ -24,7 +25,7 @@
 <main id="main-content" tabindex="-1">
   <header class="article-header">
     <p class="eyebrow">{data.post.tags.join(" · ")}</p>
-    <h1>{data.post.title}</h1>
+    <h1><RevealText text={data.post.title} /></h1>
     <p class="summary">{data.post.summary}</p>
     {#if data.post.archived}<p class="archived-notice" role="note">{t.article.archivedNotice}</p>{/if}
   </header>
@@ -61,6 +62,8 @@
   .summary { width: min(100%, 520px); margin: 48px 0 0 auto; font-size: clamp(18px, 2.2vw, 26px); line-height: 1.25; letter-spacing: -.025em; }
   .archived-notice { max-width: 560px; margin: 36px 0 0; padding: 14px 16px; border: 2px solid; font-size: 13px; line-height: 1.45; }
   .prose { width: min(100%, 720px); min-width: 0; margin: 0 auto; padding: 72px 0 120px; overflow-wrap: break-word; font-family: Georgia, "Times New Roman", serif; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.7; }
+  /* an editorial drop cap on the opening paragraph */
+  .prose :global(> p:first-of-type::first-letter) { float: left; margin: .06em .1em 0 0; font-family: var(--serif-display); font-size: 4.6em; line-height: .78; font-style: normal; }
   .prose :global(h2) { margin: 2.4em 0 .65em; font-family: Inter, sans-serif; font-size: clamp(32px, 5vw, 58px); line-height: .95; letter-spacing: -.055em; }
   .prose :global(h3) { margin-top: 2em; font-family: Inter, sans-serif; font-size: 26px; letter-spacing: -.03em; }
   .prose :global(a) { text-decoration-thickness: 1px; text-underline-offset: 4px; }

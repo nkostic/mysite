@@ -3,6 +3,7 @@
   import BlueskyMark from "$lib/BlueskyMark.svelte";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
+  import RevealText from "$lib/RevealText.svelte";
   import { BLUESKY_HANDLE, BLUESKY_PROFILE_URL, fetchBlueskyPosts, type BlueskyPost } from "$lib/bluesky";
   import { formatDate } from "$lib/i18n";
   import { i18n } from "$lib/i18n/state.svelte";
@@ -42,7 +43,7 @@
 <main id="main-content" tabindex="-1">
   <header class="intro">
     <p class="eyebrow"><BlueskyMark size={18} /> {t.bluesky.shortPosts}</p>
-    <h1>{t.bluesky.heading1}<br />{t.bluesky.heading2}</h1>
+    <h1><RevealText text={t.bluesky.heading1} /><br /><span class="serif-accent"><RevealText text={t.bluesky.heading2} start={2} /></span></h1>
     <div class="profile-copy">
       <p>{t.bluesky.blurb}</p>
       <a href={BLUESKY_PROFILE_URL} target="_blank" rel="me noreferrer">{t.bluesky.viewProfile(BLUESKY_HANDLE)} <span aria-hidden="true">↗</span></a>

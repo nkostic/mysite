@@ -3,6 +3,7 @@
   import BlueskyMark from "$lib/BlueskyMark.svelte";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
+  import RevealText from "$lib/RevealText.svelte";
   import { articleEntries, fetchBlueskyPosts, sortJournalEntries, type BlueskyPost, type JournalEntry } from "$lib/bluesky";
   import { i18n } from "$lib/i18n/state.svelte";
   import { getPosts, hasArchive } from "$lib/posts";
@@ -75,7 +76,7 @@
 <main id="main-content" tabindex="-1">
   <header class="intro">
     <p class="eyebrow">{t.journal.archive} / {String(results.length).padStart(2, "0")}</p>
-    <h1>{t.journal.heading1}<br />{t.journal.heading2}</h1>
+    <h1><RevealText text={t.journal.heading1} /><br /><span class="serif-accent"><RevealText text={t.journal.heading2} start={1} /></span></h1>
     <label for="journal-search">{t.journal.searchLabel}</label>
     <div class="search-row">
       <span aria-hidden="true">⌕</span>

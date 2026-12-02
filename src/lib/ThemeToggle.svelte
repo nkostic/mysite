@@ -8,7 +8,7 @@
     theme = next;
     document.documentElement.dataset.theme = next;
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-      meta.setAttribute("content", next === "dark" ? "#0e0e0d" : "#f5f4ef");
+      meta.setAttribute("content", next === "dark" ? "#030405" : "#f5f4ef");
       meta.removeAttribute("media");
     }
     if (!persist) return;
