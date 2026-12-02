@@ -63,7 +63,8 @@ export function galleryImages(node: HTMLElement, options: Options = {}) {
 
   const itemFor = (img: HTMLImageElement): GalleryItem => ({
     src: img.dataset.full ?? img.closest<HTMLElement>("a[data-full]")?.dataset.full ?? img.currentSrc ?? img.src,
-    thumb: img.currentSrc || img.src,
+    // data-thumb wins: a lazy image that has not loaded yet has no currentSrc and would fall back to a large src
+    thumb: img.dataset.thumb || img.currentSrc || img.src,
     alt: img.alt,
     caption: img.dataset.caption ?? img.alt,
   });

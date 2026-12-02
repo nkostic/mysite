@@ -3,6 +3,7 @@
   import AsciiPortrait from "$lib/AsciiPortrait.svelte";
   import BlueskyMark from "$lib/BlueskyMark.svelte";
   import RevealText from "$lib/RevealText.svelte";
+  import { galleryImages } from "$lib/gallery.svelte";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
   import { articleEntries, fetchBlueskyPosts, sortJournalEntries, type JournalEntry } from "$lib/bluesky";
@@ -16,6 +17,32 @@
   const posts = getPosts(locale);
 
   let feed: JournalEntry[] = articleEntries(posts);
+  let cinema: HTMLElement;
+
+  // Photos from outside, in /static images/outside (web sizes, metadata stripped). Text lives in i18n.
+  const outside = [
+    { file: "floe-lake", width: 1200, height: 900 },
+    { file: "iceline-trail", width: 1200, height: 900 },
+    { file: "ha-ling-peak", width: 1200, height: 675 },
+    { file: "ski-run", width: 1200, height: 900 },
+    { file: "bike-ride", width: 1200, height: 1600 },
+    { file: "west-coast-trail-machinery", width: 1200, height: 1600 },
+  ];
+  const photo = (file: string, width: number, format: string) => `/images/outside/${file}-${width}.${format}`;
+
+  // The hero photo drifts down and the headline lifts away as the page scrolls (--p goes 0 to 1).
+  onMount(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      cinema.style.setProperty("--p", String(Math.min(1, Math.max(0, scrollY / (cinema.offsetHeight || 1)))));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => { removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+  });
   let query = "";
   let results: Post[] = [];
   let searching = false;
@@ -64,7 +91,7 @@
 
 <PageHead title={t.site.title} description={t.site.description} />
 
-<header class="site-header">
+<header class="site-header over-photo">
   <a class="mark" href="#main-content" aria-label={t.common.homeAria}>NK</a>
   <p>{t.home.role}</p>
   <nav class="header-links" aria-label={t.home.primaryNav}>
@@ -75,20 +102,33 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="cinema" aria-labelledby="hero-title" bind:this={cinema}>
+    <!-- wide screens get Lake Louise, tall ones the West Coast Trail; the caption below follows the same rule -->
+    <picture class="cinema-photo">
+      <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="{photo("hero-west-coast-trail", 800, "avif")} 800w, {photo("hero-west-coast-trail", 1200, "avif")} 1200w" sizes="100vw" />
+      <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="{photo("hero-west-coast-trail", 800, "webp")} 800w, {photo("hero-west-coast-trail", 1200, "webp")} 1200w" sizes="100vw" />
+      <source type="image/avif" srcset="{photo("hero-lake-louise", 960, "avif")} 960w, {photo("hero-lake-louise", 1600, "avif")} 1600w, {photo("hero-lake-louise", 2400, "avif")} 2400w" sizes="100vw" />
+      <source type="image/webp" srcset="{photo("hero-lake-louise", 960, "webp")} 960w, {photo("hero-lake-louise", 1600, "webp")} 1600w, {photo("hero-lake-louise", 2400, "webp")} 2400w" sizes="100vw" />
+      <img src={photo("hero-lake-louise", 2400, "jpg")} alt="" width="2400" height="1800" fetchpriority="high" />
+    </picture>
+    <div class="cinema-shade" aria-hidden="true"></div>
     <div class="hero-copy">
       <p class="eyebrow">{t.home.eyebrow}</p>
       <h1 id="hero-title"><RevealText text={t.home.heroLine1} /><br /><span class="serif-accent"><RevealText text={`& ${t.home.heroLine2}`} start={1} /></span></h1>
       <p class="hero-note">{t.home.heroNote}</p>
     </div>
+    <p class="cinema-caption"><span class="wide">{t.home.heroPlace}</span><span class="tall">{t.home.heroPlaceTall}</span></p>
+    <a class="scroll-cue" href="#about"><span>{t.home.scroll}</span><i aria-hidden="true"></i></a>
+  </section>
 
-    <aside class="profile" aria-label={t.home.aboutAria}>
+  <section class="about-row" id="about" aria-label={t.home.aboutAria}>
+    <div class="statement">
+      <p class="eyebrow">{t.home.aboutLabel}</p>
+      <p class="intro">{t.home.intro}</p>
+      <p class="profile-detail">{t.home.currently} <a href={i18n.path("/about/")}>{t.home.moreAbout}</a></p>
+    </div>
+    <aside class="profile" aria-label={t.home.photoAlt}>
       <AsciiPortrait class="profile-photo" src="/nenadkostic-2023.jpeg" alt={t.home.photoAlt} width={640} height={800} />
-      <div>
-        <p class="eyebrow light">{t.home.aboutLabel}</p>
-        <p class="intro">{t.home.intro}</p>
-        <p class="profile-detail">{t.home.currently} <a href={i18n.path("/about/")}>{t.home.moreAbout}</a></p>
-      </div>
     </aside>
   </section>
 
@@ -162,6 +202,28 @@
       </ol>
     </div>
   </section>
+
+  <section class="outside" aria-labelledby="outside-title">
+    <div class="outside-head">
+      <p class="eyebrow">{t.home.outsideLabel(outside.length)}</p>
+      <h2 id="outside-title"><RevealText text={t.home.outsideHeading1} /> <span class="serif-accent"><RevealText text={t.home.outsideHeading2} start={2} /></span></h2>
+    </div>
+    <ul class="outside-grid" use:galleryImages>
+      {#each outside as item, index}
+        {@const text = t.home.outsidePhotos[index]}
+        <li>
+          <a href={photo(item.file, 1200, "webp")} data-full={photo(item.file, 1200, "webp")} aria-label={t.gallery.openImage(text.alt)}>
+            <picture>
+              <source type="image/avif" srcset="{photo(item.file, 640, "avif")} 640w, {photo(item.file, 1200, "avif")} 1200w" sizes="(max-width: 680px) 50vw, 33vw" />
+              <source type="image/webp" srcset="{photo(item.file, 640, "webp")} 640w, {photo(item.file, 1200, "webp")} 1200w" sizes="(max-width: 680px) 50vw, 33vw" />
+              <img src={photo(item.file, 1200, "jpg")} data-thumb={photo(item.file, 640, "webp")} alt={text.alt} data-caption={`${text.place}. ${text.alt}`} width={item.width} height={item.height} loading="lazy" decoding="async" />
+            </picture>
+          </a>
+          <p>{text.place}</p>
+        </li>
+      {/each}
+    </ul>
+  </section>
 </main>
 
 <footer>
@@ -217,15 +279,8 @@
   .header-links a { text-decoration: none; }
   .header-links span { margin-left: 5px; }
 
-  main { padding: 16px 48px 0; }
-  .hero, .journal { display: grid; grid-template-columns: 1.18fr .82fr; gap: 16px; }
-  .hero { min-height: 530px; }
-  .hero-copy {
-    padding: 38px 28px 32px 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
+  main { padding: 0; }
+  .about-row, .journal, .outside { margin: 16px 48px 0; }
   .eyebrow {
     margin: 0;
     text-transform: uppercase;
@@ -235,35 +290,61 @@
     letter-spacing: .16em;
   }
   .eyebrow.light { color: var(--on-panel-muted); }
+
+  /* The header sits over the hero photo. */
+  .site-header.over-photo { position: absolute; top: 0; left: 0; right: 0; z-index: 3; border-bottom: 0; color: #fbfbf6; }
+  .site-header.over-photo :global(.switcher a) { color: rgba(251, 251, 246, .72); }
+  .site-header.over-photo :global(.switcher a:hover) { color: #fbfbf6; }
+
+  /* Cinematic hero: a full-screen photo, the headline over it, a caption and a scroll cue. */
+  .cinema { --p: 0; position: relative; height: 100vh; height: 100svh; min-height: 560px; max-height: 1200px; overflow: hidden; background: #030405; color: #fbfbf6; }
+  .cinema-photo { position: absolute; inset: 0; animation: cinema-in 2.6s cubic-bezier(.2, .7, .2, 1) both; }
+  .cinema-photo img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 62% 60%; transform: translate3d(0, calc(var(--p) * 20%), 0) scale(calc(1.04 + var(--p) * .08)); will-change: transform; }
+  .cinema-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 4, 5, .6) 0%, rgba(3, 4, 5, 0) 24%, rgba(3, 4, 5, 0) 44%, rgba(3, 4, 5, .85) 100%), linear-gradient(90deg, rgba(3, 4, 5, .5) 0%, rgba(3, 4, 5, 0) 62%); }
+  .hero-copy { position: absolute; left: 48px; right: 48px; bottom: clamp(64px, 10vh, 112px); z-index: 2; opacity: calc(1 - var(--p) * 1.5); transform: translate3d(0, calc(var(--p) * -48px), 0); }
   h1 {
-    margin: 32px 0;
+    margin: 22px 0 26px;
     font-size: clamp(72px, 9vw, 150px);
     line-height: .79;
     letter-spacing: -.085em;
     text-transform: uppercase;
     font-weight: 800;
+    text-shadow: 0 2px 40px rgba(3, 4, 5, .35);
   }
   h1 .serif-accent { font-size: 1.08em; line-height: .8; }
-  .hero-note {
-    max-width: 490px;
-    margin: 0 0 0 42%;
-    font-size: clamp(18px, 1.5vw, 24px);
-    line-height: 1.25;
-    letter-spacing: -.025em;
+  .hero-note { max-width: 460px; margin: 0; color: rgba(251, 251, 246, .88); font-size: clamp(17px, 1.4vw, 22px); line-height: 1.3; letter-spacing: -.02em; }
+  .cinema-caption { position: absolute; right: 48px; bottom: 30px; z-index: 2; margin: 0; color: rgba(251, 251, 246, .72); font: 500 10px/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .16em; text-transform: uppercase; }
+  .cinema-caption .tall { display: none; }
+  .scroll-cue { position: absolute; left: 50%; bottom: 18px; z-index: 2; display: grid; justify-items: center; gap: 10px; transform: translateX(-50%); color: rgba(251, 251, 246, .72); font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; }
+  .scroll-cue i { width: 1px; height: 34px; background: linear-gradient(#fbfbf6, transparent); transform-origin: top; animation: drip 2.2s ease-in-out infinite; }
+  @keyframes cinema-in { from { opacity: 0; transform: scale(1.08); } }
+  @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  @media (max-aspect-ratio: 4/5) {
+    .cinema-caption .wide { display: none; }
+    .cinema-caption .tall { display: inline; }
+    .cinema-photo img { object-position: 50% 40%; }
   }
-  .profile {
-    background: var(--panel);
-    color: var(--on-panel);
-    padding: 18px;
-    display: grid;
-    grid-template-columns: minmax(140px, .82fr) 1fr;
-    gap: 26px;
-  }
-  .profile :global(.profile-photo) { width: 100%; height: 100%; min-height: 390px; }
-  .profile > div { display: flex; flex-direction: column; justify-content: space-between; padding: 18px 6px 10px 0; }
-  .intro { margin: auto 0; font-size: clamp(19px, 1.6vw, 27px); line-height: 1.08; letter-spacing: -.04em; }
-  .profile-detail { color: var(--on-panel-muted); font-size: 13px; line-height: 1.45; margin: 0; }
+
+  /* About: a statement beside the character portrait. */
+  .about-row { display: grid; grid-template-columns: 1.18fr .82fr; gap: 16px; }
+  .statement { padding: 40px 28px 32px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+  .intro { margin: 0; max-width: 820px; font-size: clamp(28px, 3.1vw, 50px); line-height: 1.04; letter-spacing: -.045em; }
+  .profile-detail { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
   .profile-detail a { text-underline-offset: 3px; }
+  .profile { padding: 18px; background: var(--panel); }
+  .profile :global(.profile-photo) { width: 100%; height: 100%; min-height: 480px; }
+
+  /* Outside: six photos, opening in the image viewer. */
+  .outside { padding: 72px 0 24px; }
+  .outside-head { display: grid; grid-template-columns: 1.18fr .82fr; gap: 16px; align-items: end; margin-bottom: 28px; }
+  .outside-head h2 { margin: 0; grid-column: 1; font-size: clamp(44px, 5.4vw, 92px); line-height: .9; letter-spacing: -.06em; text-transform: uppercase; }
+  .outside-head h2 .serif-accent { font-size: 1.06em; }
+  .outside-head .eyebrow { grid-column: 1 / -1; margin-bottom: 18px; }
+  .outside-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .outside-grid a { display: block; overflow: hidden; aspect-ratio: 4 / 5; background: var(--surface-alt); }
+  .outside-grid img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .8s cubic-bezier(.2, .7, .2, 1), filter .4s ease; }
+  .outside-grid a:hover img, .outside-grid a:focus-visible img { transform: scale(1.04); }
+  .outside-grid p { margin: 10px 0 0; color: var(--muted); font: 500 10px/1.3 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; }
 
   .journal { margin-top: 16px; align-items: stretch; }
   .search-panel { min-height: 460px; padding: 36px; background: var(--panel); color: var(--on-panel); }
@@ -312,22 +393,24 @@
   .copyright { justify-self: end; }
 
   @media (max-width: 1100px) {
-    .hero, .journal { grid-template-columns: 1fr; }
-    .hero-copy { min-height: 460px; }
-    .profile { min-height: 440px; }
-    .hero-note { margin-left: 50%; }
+    .about-row, .journal { grid-template-columns: 1fr; }
+    .profile :global(.profile-photo) { min-height: 0; height: 520px; }
   }
   @media (max-width: 680px) {
     .site-header { min-height: 72px; padding: 0 18px; grid-template-columns: 1fr 1fr; }
     .site-header p { display: none; }
-    main { padding: 8px 18px 0; }
-    .hero, .journal { gap: 8px; }
-    .hero-copy { min-height: 410px; padding: 26px 0; }
+    .about-row, .journal, .outside { margin: 8px 18px 0; }
+    .about-row, .journal { gap: 8px; }
+    .hero-copy { left: 18px; right: 18px; bottom: 76px; }
     h1 { font-size: clamp(40px, 14.5vw, 92px); }
-    .hero-note { margin-left: 24%; }
-    .profile { grid-template-columns: 1fr; padding: 12px; }
-    .profile :global(.profile-photo) { height: 380px; min-height: 0; }
-    .profile > div { min-height: 280px; padding: 16px 6px 8px; }
+    .cinema-caption { right: auto; left: 18px; bottom: 26px; }
+    .scroll-cue { display: none; }
+    .statement { padding: 36px 0 28px; gap: 28px; }
+    .profile { padding: 12px; }
+    .profile :global(.profile-photo) { height: 420px; }
+    .outside { padding-top: 56px; }
+    .outside-head { grid-template-columns: 1fr; }
+    .outside-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .search-panel { min-height: 410px; padding: 28px 20px; }
     .search-panel h2 { margin-top: 55px; }
     .post-list a { padding: 18px 16px; grid-template-columns: 28px 1fr auto; gap: 8px; }
@@ -339,5 +422,9 @@
     .header-links span { display: none; }
     .header-links :global(.controls) { gap: 6px; }
   }
-  @media (prefers-reduced-motion: reduce) { :global(html) { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html) { scroll-behavior: auto; }
+    .cinema-photo, .scroll-cue i { animation: none; }
+    .outside-grid img { transition: none; }
+  }
 </style>
