@@ -5,6 +5,11 @@
   import ThemeToggle from "$lib/ThemeToggle.svelte";
 
   const neutralPath = $derived(stripLocale(page.url.pathname));
+
+  // An explicit choice overrides the browser language on later visits.
+  function remember(code: string) {
+    try { localStorage.setItem("lang", code); } catch { /* storage unavailable */ }
+  }
 </script>
 
 <div class="controls">
@@ -14,7 +19,7 @@
     {#if code === i18n.locale}
       <span class="current" aria-current="true" lang={localeMeta[code].htmlLang}>{code}</span>
     {:else}
-      <a href={localizePath(code, neutralPath)} lang={localeMeta[code].htmlLang} hreflang={localeMeta[code].htmlLang} data-sveltekit-reload>{code}<span class="sr-only"> – {localeMeta[code].label}</span></a>
+      <a href={localizePath(code, neutralPath)} lang={localeMeta[code].htmlLang} hreflang={localeMeta[code].htmlLang} data-sveltekit-reload onclick={() => remember(code)}>{code}<span class="sr-only"> – {localeMeta[code].label}</span></a>
     {/if}
   {/each}
 </nav>

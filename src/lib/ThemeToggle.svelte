@@ -12,18 +12,18 @@
       meta.removeAttribute("media");
     }
     if (!persist) return;
-    try { localStorage.setItem("theme", next); } catch { /* storage unavailable: the choice lasts for this visit only */ }
+    try { sessionStorage.setItem("theme", next); } catch { /* storage unavailable: the choice lasts until the page reloads */ }
   }
 
   onMount(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
     let saved: string | null = null;
-    try { saved = localStorage.getItem("theme"); } catch { /* ignore */ }
+    try { saved = sessionStorage.getItem("theme"); } catch { /* ignore */ }
     theme = saved === "light" || saved === "dark" ? saved : media.matches ? "dark" : "light";
-    // Until the visitor chooses, keep following the system setting.
+    // Follow the browser setting, including live changes, unless the visitor toggled during this visit.
     const follow = (event: MediaQueryListEvent) => {
       let chosen: string | null = null;
-      try { chosen = localStorage.getItem("theme"); } catch { /* ignore */ }
+      try { chosen = sessionStorage.getItem("theme"); } catch { /* ignore */ }
       if (!chosen) theme = event.matches ? "dark" : "light";
     };
     media.addEventListener("change", follow);

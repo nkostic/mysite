@@ -10,9 +10,24 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" />
     <script>
       document.documentElement.classList.add("js");
-      // Apply a saved theme before first paint so the page never flashes the wrong colours.
+      // Language: on a first visit, send readers whose browser prefers Serbian (or a close neighbour) to the
+      // Serbian page. A choice made with the EN / SR switch is remembered and always wins.
       try {
-        var saved = localStorage.getItem("theme");
+        var chosen = localStorage.getItem("lang");
+        var path = location.pathname;
+        if (!chosen && !/^\/sr(\/|$)/.test(path) && /^\/(about\/|journal\/([a-z0-9-]+\/)?|bluesky\/(privacy\/)?)?$/.test(path)) {
+          var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+          for (var i = 0; i < langs.length; i++) {
+            var base = String(langs[i]).toLowerCase().split("-")[0];
+            if (base === "en") break;
+            if (base === "sr" || base === "hr" || base === "bs" || base === "cnr") { location.replace("/sr" + path + location.search + location.hash); break; }
+          }
+        }
+      } catch (error) {}
+      // Theme: follow the browser's light or dark setting. The toggle overrides it for the current visit only.
+      try {
+        localStorage.removeItem("theme");
+        var saved = sessionStorage.getItem("theme");
         if (saved === "light" || saved === "dark") {
           document.documentElement.dataset.theme = saved;
           var bg = saved === "dark" ? "#030405" : "#f5f4ef";
