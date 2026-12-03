@@ -126,8 +126,8 @@
               <span class="title social-post">{post.text}</span>
               <span class="summary">@nkostic.bsky.social</span>
             {:else}
-              <span class="title">{post.title}</span>
-              <span class="summary">{post.summary}</span>
+              <span class="title" lang={post.contentLang}>{post.title}</span>
+              <span class="summary" lang={post.contentLang}>{post.summary}</span>
             {/if}
           </span>
           <span class="arrow" aria-hidden="true"><Glyph name="up-right" /></span>

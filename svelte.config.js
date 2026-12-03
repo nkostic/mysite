@@ -10,9 +10,9 @@ const config = {
       assets: "public",
     },
     prerender: {
-      // "*" covers every route without required parameters. The Serbian pages are listed so the crawler
-      // starts from them too, and the feeds are endpoints that no page links to directly.
-      entries: ["*", "/sr/", "/feed.xml", "/sr/feed.xml", "/sitemap.xml"],
+      // "*" covers every route without required parameters. Each language home is listed so the crawler
+      // starts from it too, and the feeds are endpoints that no page links to directly.
+      entries: ["*", "/feed.xml", "/sitemap.xml", ...["sr", "sl", "es", "it", "pt", "de", "ja"].flatMap((code) => [`/${code}/`, `/${code}/feed.xml`])],
     },
     adapter: adapter({
       pages: "dist/client",

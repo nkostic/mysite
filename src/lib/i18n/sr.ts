@@ -144,6 +144,7 @@ export const sr: Messages = {
     copied: "Kopirano",
     tags: "Oznake",
     onThisPage: "Na ovoj stranici",
+    englishOnly: "Ovaj članak je dostupan samo na engleskom.",
     archivedNotice: "Ovaj članak je arhiviran. Ostaje ovde da linkovi i dalje rade, ali može biti zastareo.",
   },
   bluesky: {

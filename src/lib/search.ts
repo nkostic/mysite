@@ -24,7 +24,7 @@ function loadBodies(locale: Locale) {
   if (!pending) {
     const suffix = locale === "en" ? "" : `.${locale}`;
     pending = Promise.all(getAllPosts(locale).map(async (post) => {
-      const load = sources[`./content/posts/${post.slug}${suffix}.md`];
+      const load = sources[`./content/posts/${post.slug}${suffix}.md`] ?? sources[`./content/posts/${post.slug}.md`];
       return [post.slug, load ? fold(toText(await load())) : ""] as const;
     })).then((entries) => new Map(entries));
     bodies.set(locale, pending);

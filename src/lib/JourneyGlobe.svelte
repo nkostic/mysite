@@ -8,7 +8,7 @@
   let host: HTMLDivElement;
   let ready = $state(false);
   let failed = $state(false);
-  let globe: { focusOn(id: PlaceId): void; setColors(colors: { ink: string; base: string; accent: string }): void; dispose(): void } | undefined;
+  let globe: { focusOn(id: PlaceId): void; setColors(colors: { ink: string; base: string; accent: string; hub: string }): void; dispose(): void } | undefined;
 
   $effect(() => {
     if (focus && ready) globe?.focusOn(focus);
@@ -17,7 +17,7 @@
   // Dark ink on a light disc in the light theme, bright ink on a dark disc in the dark theme.
   const colors = () => {
     const styles = getComputedStyle(host);
-    return { ink: styles.getPropertyValue("--ink").trim() || "#0b0b0b", base: styles.getPropertyValue("--surface-alt").trim() || "#ecebe6", accent: styles.getPropertyValue("--go").trim() || "#0f8a54" };
+    return { ink: styles.getPropertyValue("--ink").trim() || "#0b0b0b", base: styles.getPropertyValue("--surface-alt").trim() || "#ecebe6", accent: styles.getPropertyValue("--go").trim() || "#0f8a54", hub: styles.getPropertyValue("--hub").trim() || "#d6322b" };
   };
 
   onMount(() => {

@@ -136,6 +136,7 @@ export const en = {
     tags: "Tags",
     onThisPage: "On this page",
     archivedNotice: "This article is archived. It stays here so links keep working, but it may be out of date.",
+    englishOnly: "This article is only available in English.",
   },
   bluesky: {
     title: "Bluesky",

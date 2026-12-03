@@ -93,9 +93,9 @@
 </figure>
 
 <style>
-  .path { --go: #0f8a54; margin: 2em 0; padding: 22px 24px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-alt); color: var(--ink); }
-  :global(html[data-theme="dark"]) .path { --go: #2fd38a; }
-  @media (prefers-color-scheme: dark) { :global(html:not([data-theme="light"])) .path { --go: #2fd38a; } }
+  .path { --go: #0f8a54; --go-text: #0a6b40; margin: 2em 0; padding: 22px 24px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-alt); color: var(--ink); }
+  :global(html[data-theme="dark"]) .path { --go: #2fd38a; --go-text: #2fd38a; }
+  @media (prefers-color-scheme: dark) { :global(html:not([data-theme="light"])) .path { --go: #2fd38a; --go-text: #2fd38a; } }
   figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
   .legend { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
   .legend > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -128,7 +128,8 @@
   .t.s { font-size: 3.4px; }
 
   .copy { display: grid; gap: 4px; }
-  .num { display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 750; letter-spacing: .14em; color: var(--go); }
+  /* small text: a deeper green in the light theme for 4.5:1 contrast */
+  .num { display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 750; letter-spacing: .14em; color: var(--go-text, var(--go)); }
   strong { font-size: 19px; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
   .copy p { margin: 0 !important; color: var(--muted); font-size: 15px; line-height: 1.5; }
   .tile { transform-box: fill-box; transform-origin: center; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--d) * .08s); }

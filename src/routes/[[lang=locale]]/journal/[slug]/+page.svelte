@@ -76,8 +76,8 @@
       <nav class="crumbs" aria-label={t.article.breadcrumb}>
         <a href={i18n.path("/journal/")}>{t.article.journalLabel}</a><span class="sep" aria-hidden="true">/</span><span>{data.post.tags[0]}</span>
       </nav>
-      <h1>{data.post.title}</h1>
-      <p class="summary">{data.post.summary}</p>
+      <h1 lang={data.post.contentLang}>{data.post.title}</h1>
+      <p class="summary" lang={data.post.contentLang}>{data.post.summary}</p>
       <div class="meta">
         <p><time datetime={data.post.date}>{data.post.displayDate}</time><span class="sep" aria-hidden="true">·</span>{t.article.minRead(data.minutes)}</p>
         <button type="button" class="copy" onclick={copyMarkdown} aria-live="polite">
@@ -89,9 +89,10 @@
         {#each data.post.tags as tag}<li>{tag}</li>{/each}
       </ul>
       {#if data.post.archived}<p class="archived-notice" role="note"><span>{t.journal.archivedTag}</span>{t.article.archivedNotice}</p>{/if}
+      {#if data.fallback}<p class="archived-notice" role="note"><span>EN</span>{t.article.englishOnly}</p>{/if}
     </header>
 
-    <article class="prose" bind:this={prose} use:galleryImages use:scrollableCode={t.article.codeLabel}>
+    <article class="prose" lang={data.post.contentLang} bind:this={prose} use:galleryImages use:scrollableCode={t.article.codeLabel}>
       <Article />
     </article>
 

@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { Place, PlaceId } from "$lib/journey";
 
-export type GlobeColors = { ink: string; base: string; accent: string };
+export type GlobeColors = { ink: string; base: string; accent: string; hub: string };
 type Options = { reduced: boolean; colors: GlobeColors; hub: PlaceId; highlighted?: PlaceId[] };
 
 /** Position on a sphere, matching THREE.SphereGeometry UVs (equirectangular textures). */
@@ -87,11 +87,13 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
   const byId = new Map(places.map((place) => [place.id, place]));
   const dotGeometry = keep(new THREE.SphereGeometry(1, 16, 12));
   const pointMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.ink }));
-  const ringMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.ink, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  // The hub (Calgary) is red: its dot and its pulsing ring.
+  const hubMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.hub }));
+  const ringMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.hub, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
   let hubRing: THREE.Mesh | null = null;
   for (const place of places) {
     const position = toVector(place.lat, place.lon, 1.004);
-    const dot = new THREE.Mesh(dotGeometry, pointMaterial);
+    const dot = new THREE.Mesh(dotGeometry, place.id === options.hub ? hubMaterial : pointMaterial);
     dot.scale.setScalar(place.id === options.hub ? 0.016 : 0.011);
     dot.position.copy(position);
     globe.add(dot);
@@ -107,10 +109,22 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
   // Every place connects to the hub with a thin arc, and a small dot travels along each.
   const hub = byId.get(options.hub)!;
   const arcMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.ink, transparent: true, opacity: 0.55, depthWrite: false }));
-  // Highlighted places get a slightly thicker arc and traveller in the accent colour.
-  const accentArcMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.accent, transparent: true, opacity: 0.95, depthWrite: false }));
-  const accentPointMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.accent }));
-  const travellers: { mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; speed: number; offset: number }[] = [];
+  // Highlighted places get a slightly thicker arc that fades from the hub's red to the accent green, and a
+  // traveller that changes colour on the way.
+  const accentArcMaterial = keep(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
+  const gradients: { geometry: THREE.TubeGeometry; segments: number }[] = [];
+  const hubColor = new THREE.Color(options.colors.hub), accentColor = new THREE.Color(options.colors.accent);
+  const paint = ({ geometry, segments }: { geometry: THREE.TubeGeometry; segments: number }) => {
+    const ring = geometry.parameters.radialSegments + 1;
+    const colors = new Float32Array((segments + 1) * ring * 3);
+    const color = new THREE.Color();
+    for (let i = 0; i <= segments; i++) {
+      color.copy(hubColor).lerp(accentColor, i / segments);
+      for (let j = 0; j < ring; j++) colors.set([color.r, color.g, color.b], (i * ring + j) * 3);
+    }
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  };
+  const travellers: { mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; speed: number; offset: number; blend?: THREE.MeshBasicMaterial }[] = [];
   for (const [index, place] of places.entries()) {
     if (place.id === options.hub) continue;
     const start = toVector(hub.lat, hub.lon, 1.004);
@@ -120,11 +134,15 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
     const curve = new THREE.QuadraticBezierCurve3(start, middle, end);
     const accent = options.highlighted?.includes(place.id) ?? false;
     const thickness = (angle > 0.3 ? 0.0028 : 0.0018) * (accent ? 1.8 : 1);
-    globe.add(new THREE.Mesh(keep(new THREE.TubeGeometry(curve, Math.max(16, Math.round(angle * 90)), thickness, 6, false)), accent ? accentArcMaterial : arcMaterial));
-    const mesh = new THREE.Mesh(dotGeometry, accent ? accentPointMaterial : pointMaterial);
+    const segments = Math.max(16, Math.round(angle * 90));
+    const geometry = keep(new THREE.TubeGeometry(curve, segments, thickness, 6, false));
+    if (accent) { gradients.push({ geometry, segments }); paint(gradients.at(-1)!); }
+    globe.add(new THREE.Mesh(geometry, accent ? accentArcMaterial : arcMaterial));
+    const blend = accent ? keep(new THREE.MeshBasicMaterial({ color: options.colors.accent })) : undefined;
+    const mesh = new THREE.Mesh(dotGeometry, blend ?? pointMaterial);
     mesh.scale.setScalar(accent ? 0.009 : 0.006);
     globe.add(mesh);
-    travellers.push({ mesh, curve, speed: angle > 0.3 ? 0.1 : 0.3, offset: index * 0.23 });
+    travellers.push({ mesh, curve, speed: angle > 0.3 ? 0.1 : 0.3, offset: index * 0.23, blend });
   }
 
   // Start over the hub's side of the world, tilted so the long arcs sweep across the top.
@@ -179,7 +197,11 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
       }
     }
     if (!options.reduced) {
-      for (const traveller of travellers) traveller.mesh.position.copy(traveller.curve.getPoint((seconds * traveller.speed + traveller.offset) % 1));
+      for (const traveller of travellers) {
+        const t = (seconds * traveller.speed + traveller.offset) % 1;
+        traveller.mesh.position.copy(traveller.curve.getPoint(t));
+        traveller.blend?.color.copy(hubColor).lerp(accentColor, t);
+      }
       if (hubRing) { const phase = (seconds * 0.5) % 1; hubRing.scale.setScalar(0.025 + phase * 0.04); ringMaterial.opacity = 1 - phase; }
     } else {
       for (const traveller of travellers) traveller.mesh.visible = false;
@@ -214,8 +236,10 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
     /** Follow the site theme: dark ink on a light disc, or bright ink on a dark one. */
     setColors(colors: GlobeColors) {
       baseMaterial.color.set(colors.base);
-      for (const material of [inkMaterial, pointMaterial, ringMaterial, arcMaterial]) material.color.set(colors.ink);
-      for (const material of [accentArcMaterial, accentPointMaterial]) material.color.set(colors.accent);
+      for (const material of [inkMaterial, pointMaterial, arcMaterial]) material.color.set(colors.ink);
+      for (const material of [hubMaterial, ringMaterial]) material.color.set(colors.hub);
+      hubColor.set(colors.hub); accentColor.set(colors.accent);
+      for (const gradient of gradients) paint(gradient);
       render(performance.now());
     },
     dispose() {

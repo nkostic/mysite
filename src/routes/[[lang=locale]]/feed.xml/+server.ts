@@ -1,4 +1,4 @@
-import { SITE_ORIGIN, localeMeta, localizePath } from "$lib/i18n";
+import { SITE_ORIGIN, localeFromParam, localeMeta, localizePath } from "$lib/i18n";
 import { messages } from "$lib/i18n";
 import { getPosts } from "$lib/posts";
 import type { RequestHandler } from "./$types";
@@ -8,7 +8,7 @@ const escapeXml = (value: string) => value.replace(/[<>&'"]/g, (character) => ({
 export const prerender = true;
 
 export const GET: RequestHandler = ({ params }) => {
-  const locale = params.lang === "sr" ? "sr" : "en";
+  const locale = localeFromParam(params.lang);
   const t = messages[locale];
   const items = getPosts(locale).map((post) => `
     <item>

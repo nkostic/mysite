@@ -320,8 +320,7 @@
 
   /* The header sits over the hero photo. */
   .site-header.over-photo { position: absolute; top: 0; left: 0; right: 0; z-index: 3; border-bottom: 0; color: #fbfbf6; }
-  .site-header.over-photo :global(.switcher a) { color: rgba(251, 251, 246, .72); }
-  .site-header.over-photo :global(.switcher a:hover) { color: #fbfbf6; }
+  .site-header.over-photo :global(.lang-button) { color: #fbfbf6; }
 
   /* Cinematic hero: a full-screen photo, the headline over it, a caption and a scroll cue. */
   .cinema { --p: 0; position: relative; height: 100vh; height: 100svh; min-height: 560px; max-height: 1200px; overflow: hidden; background: #000; color: #fbfbf6; }
@@ -382,7 +381,7 @@
   .region button:hover { border-color: currentColor; }
   .region button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
   .journey-places .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .journey-places .dot.home { background: transparent; border: 2px solid currentColor; }
+  .journey-places .dot.home { background: var(--hub); border: 0; width: 8px; height: 8px; }
   .journey-places .dot.accent { background: var(--go); }
   .region button[aria-pressed="true"] .dot.accent { background: var(--go); }
   .journey-hint { margin: 18px 0 0; text-align: center; }
