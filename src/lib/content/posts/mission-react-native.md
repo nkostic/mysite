@@ -34,7 +34,7 @@ We started with a React Native workspace next to the existing apps. New features
 
 ### Shipped as dependencies
 
-None of the apps had to change how it was built to use the new packages. The web app took them from npm. On mobile, we packaged React Native as ordinary native libraries: an AAR published for Gradle on Android, and an XCFramework distributed through Swift Package Manager on iOS. To a native engineer, React Native was simply another dependency with a version number. The release trains kept running, and each release carried a little more React Native.
+None of the apps had to change how they were built to use the new packages. The web app took them from npm. On mobile, we packaged React Native as ordinary native libraries: an AAR published for Gradle on Android, and an XCFramework distributed through Swift Package Manager on iOS. To a native engineer, React Native was simply another dependency with a version number. The release trains kept running, and each release carried a little more React Native.
 
 This is the same model the [Expo brownfield guide](https://docs.expo.dev/brownfield/overview/) calls the isolated approach. The host app consumes React Native like any other library, so each side can move at its own pace.
 

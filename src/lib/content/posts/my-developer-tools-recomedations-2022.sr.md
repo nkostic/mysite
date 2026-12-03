@@ -3,7 +3,7 @@ title: Moji alati za web razvoj u 2022.
 date: 2022-02-02
 ---
 
-Ovo su alati za web razvoj koje sam usvojio u 2021. i nastavio da koristim u 2022.
+Ovo su alati za web razvoj koje sam usvojio 2021. godine i nastavio da koristim i u 2022.
 
 - [Vite](https://vitejs.dev/) se brzo pokreće i ne smeta mi u radu.
 - [SvelteKit](https://kit.svelte.dev/) je moj omiljeni framework za pravljenje web aplikacija.

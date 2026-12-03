@@ -17,7 +17,7 @@ npx create-turbo@latest
 
 Šablon razdvaja aplikacije u `apps`, a zajednički kod u `packages`. U `apps` sam dodao dva SvelteKit sajta, `nkostic.dev` i `tehnika8x8.com`. U `packages` sam dodao mali paket komponenti pod nazivom `uikit`.
 
-Svaki zajednički paket mora da ima sopstveni `package.json` kako bi ga aplikacije mogle uvoziti.
+Svaki zajednički paket mora da ima sopstveni `package.json` kako bi aplikacije mogle da ga uvoze.
 
 ```json
 {
@@ -31,7 +31,7 @@ Svaki zajednički paket mora da ima sopstveni `package.json` kako bi ga aplikaci
 }
 ```
 
-Koreni `turbo.json` govori Turborepou koji izlazni folderi pripadaju kom zadatku. Moje originalno SvelteKit podešavanje koristilo je ovu konfiguraciju.
+Datoteka `turbo.json` u korenu repozitorijuma govori Turborepou koji izlazni folderi pripadaju kom zadatku. Moje originalno SvelteKit podešavanje koristilo je ovu konfiguraciju.
 
 ```json
 {

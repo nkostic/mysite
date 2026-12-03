@@ -4,7 +4,7 @@ date: 2023-12-31
 ---
 
 <img src="/picaso-dalle-2023.webp" alt="Apstraktni portret koji je generisao DALL-E">
-<div style="font-style: italic; display: flex; justify-content: center;">Slika je napravljena pomoću DALL-E.</div>
+<div style="font-style: italic; display: flex; justify-content: center;">Slika je napravljena pomoću DALL-E-a.</div>
 
 Neke godine donesu više promena od drugih. Za mene je 2023. bila jedna od njih. Ovo su alati i ideje koji su mi privukli pažnju kao web programeru.
 
@@ -20,7 +20,7 @@ Svelte 4 stigao je u junu sa manje zavisnosti, manjim paketima i bržim build-ov
 npx svelte-migrate@latest svelte-4
 ```
 
-Prvi pregled Sveltea 5 uveo je runes, Svelteov pristup eksplicitnoj reaktivnosti. Podsetio me je na delove KnockoutJS-a koji su u svoje vreme bili ispred vremena.
+Prvi pregled Sveltea 5 uveo je runes, Svelteov pristup eksplicitnoj reaktivnosti. Podsetio me je na delove KnockoutJS-a koji su bili ispred svog vremena.
 
 SvelteKit 2 je takođe stigao sa podrškom za Vite 5 i plitkim rutiranjem (shallow routing) pomoću `pushState` i `replaceState`.
 
@@ -86,7 +86,7 @@ class Person {
 
 <img class="logo" src="/rundown2023/playwright.png" alt="Playwright logo">
 
-[Playwright](https://playwright.dev/) je moj omiljeni alat za automatizaciju pregledača. Koristim ga za testove komponenti i potpune end-to-end skupove testova. Vizuelni pokretač testova dodat 2023. znatno je olakšao debagovanje.
+[Playwright](https://playwright.dev/) je moj omiljeni alat za automatizaciju pregledača. Koristim ga za testove komponenti i potpune end-to-end skupove testova. Vizuelni pokretač testova dodat 2023. godine znatno je olakšao debagovanje.
 
 <img src="/rundown2023/playwrightui.png" alt="Playwright pokretač testova">
 
@@ -96,7 +96,7 @@ class Person {
 
 Arc sam koristio za organizovanje svakodnevnog pregledanja, Brave za istraživanje, a Edge za veći deo razvoja. Chrome i Firefox ostali su neophodne ciljne platforme za testiranje. WebKit je takođe imao jaku godinu, naročito zahvaljujući novoj podršci za CSS.
 
-Jen Simmons je pokrila najkorisnije promene u WebKitu u svojoj [WWDC23 sesiji](https://developer.apple.com/videos/play/wwdc2023/10121/).
+Jen Simmons je predstavila najkorisnije promene u WebKitu u svojoj [WWDC23 sesiji](https://developer.apple.com/videos/play/wwdc2023/10121/).
 
 <img src="/rundown2023/split-view.png" alt="Podeljeni prikaz u Arc pregledaču">
 
@@ -118,7 +118,7 @@ Figma je ostala moj glavni alat za dizajn i prototipove. Photoshopovi novi AI al
 
 <img class="logo" src="/rundown2023/nodejs-logo-svgrepo-com.svg" alt="Node.js logo">
 
-Nekoliko starih Node.js izdanja dostiglo je kraj podrške 2023, dok su verzije 18 i 20 postale praktičan izbor za aktuelne projekte.
+Nekoliko starih Node.js izdanja dostiglo je kraj podrške 2023. godine, dok su verzije 18 i 20 postale praktičan izbor za aktuelne projekte.
 
 Stigao je i Bun 1.0. Brzina pokretanja, ugrađena podrška za TypeScript i integracija sa SQLiteom učinili su ga zabavnim za male eksperimente.
 
@@ -138,7 +138,7 @@ GitHub je i dalje jedno od mojih omiljenih mesta na webu jer mogu da učim direk
 
 Veliki jezički modeli su 2023. prešli iz istraživačkih demonstracija u moj svakodnevni rad. ChatGPT sam koristio za pisanje nacrta, debagovanje i istraživanje nepoznatih tema. Bio je koristan, ali zbog njegovih samouverenih grešaka i dalje sam morao pažljivo da proveravam rezultate.
 
-Metino izdanje LLaMA takođe je učinilo sposobne jezičke modele dostupnijim većem broju istraživača i programera. [Uvod u velike jezičke modele](https://www.youtube.com/watch?v=zjkBMFhNj_g) Andreja Karpathyja odlično objašnjava kako oni rade.
+Metino objavljivanje modela LLaMA takođe je učinilo sposobne jezičke modele dostupnijim većem broju istraživača i programera. [Uvod u velike jezičke modele](https://www.youtube.com/watch?v=zjkBMFhNj_g) Andreja Karpathyja odlično objašnjava kako oni rade.
 
 ## Na putu ka 2024.
 

@@ -12,17 +12,17 @@ date: 2026-06-26
 
 Pre osam meseci došao sam u [Neo Financial](https://www.neofinancial.com/) sa jasnom misijom: nova platforma. Jedna baza koda za naše veb i mobilne aplikacije i jedan inženjerski tim koji se kreće zajedno. Kad se osvrnem, količina posla koju smo za to vreme uradili bila bi nezamisliva pre samo nekoliko godina.
 
-Ovo je priča o tome kako smo to uradili, šta se usput promenilo, i zahvalnica ljudima koji su to omogućili.
+Ovo je priča o tome kako smo to uradili, šta se usput promenilo i zahvalnica ljudima koji su to omogućili.
 
 ## Modeli su se menjali brzo kao i mi
 
 Trenutak je bio važan. Nedelju dana nakon što sam počeo, Anthropic je objavio Claude Sonnet 4.5. Do kraja novembra stigli su Googleov Gemini 3 i Claude Opus 4.5, a OpenAI-jevi Codex modeli bili su sve bolji sa svakim izdanjem. Claude Opus 4.6 stigao je u februaru, a Opus 4.7 u aprilu. Svako izdanje podizalo je granicu onoga što jedan inženjer može da uradi za dan.
 
-Brži alati nisu učinili posao jednostavnijim. Doneli su nova pitanja svakom delu organizacije: kako pregledati kod koji niste sami otkucali, kako čuvati podatke klijenata i kako podeliti ono što radi da bi koristio ceo tim, a ne samo nekoliko ranih entuzijasta. U regulisanoj fintech kompaniji ta pitanja nisu opciona. Ništa od ovoga ne bi bilo moguće bez ljudi koji su rano videli potencijal i postavili zaštitne mehanizme za bezbedno korišćenje AI modela.
+Brži alati nisu učinili posao jednostavnijim. Doneli su nova pitanja svakom delu organizacije: kako pregledati kod koji niste sami otkucali, kako čuvati podatke klijenata i kako podeliti ono što funkcioniše tako da od toga ima koristi ceo tim, a ne samo nekoliko ranih entuzijasta. U regulisanoj fintech kompaniji ta pitanja nisu opciona. Ništa od ovoga ne bi bilo moguće bez ljudi koji su rano videli potencijal i postavili zaštitne mehanizme za bezbedno korišćenje AI modela.
 
 ## Postepeno, a ne sve odjednom
 
-Nismo zaustavili svet da bismo prepisali aplikacije. Klijenti su ih koristili svakog dana, a nove funkcionalnosti su stalno stizale. Zato smo izabrali „brownfield” pristup: uvesti React Native u postojeće veb, iOS i Android aplikacije, dokazati ga u produkciji i rasti iznutra. Za manje od četiri meseca polystack platforma je bila postavljena, a nijedna aplikacija nije prestala da se isporučuje.
+Nismo zaustavili svet da bismo prepisali aplikacije. Klijenti su ih koristili svakog dana, a nove funkcionalnosti su stalno stizale. Zato smo izabrali „brownfield” pristup: uvesti React Native u postojeće veb, iOS i Android aplikacije, dokazati ga u produkciji i razvijati ga iznutra. Za manje od četiri meseca polystack platforma je bila postavljena, a nijedna aplikacija nije prestala da se isporučuje.
 
 > Nikada nismo prestali da isporučujemo. React Native je rastao unutar aplikacija koje su naši klijenti već koristili.
 
@@ -35,7 +35,7 @@ Nismo zaustavili svet da bismo prepisali aplikacije. Klijenti su ih koristili sv
 
 ### Prvo React Native
 
-Počeli smo sa React Native radnim prostorom pored postojećih aplikacija. Nove funkcionalnosti pravili smo tamo kao pakete, a postojeće ekrane prepisivali smo u React Native, jedan po jedan. Svaki paket napisan je jednom i radio je na iOS-u, Androidu i vebu.
+Počeli smo od React Native radnog prostora pored postojećih aplikacija. Nove funkcionalnosti pravili smo tamo kao pakete, a postojeće ekrane prepisivali smo u React Native, jedan po jedan. Svaki paket napisan je jednom i radio je na iOS-u, Androidu i vebu.
 
 ### Isporuka kao zavisnosti
 
@@ -45,7 +45,7 @@ To je isti model koji [Expo vodič za brownfield](https://docs.expo.dev/brownfie
 
 ### Sve iznova
 
-Izdanje za izdanjem, sve veći deo svake aplikacije prelazio je na zajedničke pakete. Nativni je ostao okvir: pokretanje aplikacije, navigacija između nativnog i React Native sveta i integracije sa platformom do kojih mogu da dođu samo Swift i Kotlin. Nativne aplikacije postajale su tanke ljuske oko React Nativea.
+Izdanje za izdanjem, sve veći deo svake aplikacije prelazio je na zajedničke pakete. Nativan je ostao okvir: pokretanje aplikacije, navigacija između nativnog i React Native sveta i integracije sa platformom do kojih mogu da dođu samo Swift i Kotlin. Nativne aplikacije postajale su tanke ljuske oko React Nativea.
 
 ## Zašto Expo
 
@@ -53,11 +53,11 @@ Postepeno usvajanje teže je nego što zvuči. Trebalo je mnogo alata da nativni
 
 ## Od tri silosa do jednog tima
 
-Počeli smo sa tri grupe: veb, Android i iOS. Svaka funkcionalnost pravljena je tri puta, u tri tima, po tri rasporeda.
+Počeli smo sa tri grupe: veb, Android i iOS. Svaka funkcionalnost pravljena je tri puta, u tri tima, po tri različita rasporeda.
 
-Usput su ti silosi postali jedna grupa za inženjering korisničkog iskustva. Inženjeri su brzo savladavali nove jezike. U jednoj nedelji pisali smo Swift, Kotlin, TypeScript i React Native, a granica između „mobilnog” i „veb” programera je nestala.
+Usput su ti silosi postali jedna grupa za inženjering korisničkog iskustva. Inženjeri su brzo savladavali nove jezike. U toku jedne nedelje pisali smo Swift, Kotlin, TypeScript i React Native, a granica između „mobilnog” i „veb” programera je nestala.
 
-AI alati su tu napravili pravu razliku. Ubrzali su učenje nepoznatog jezika i baze koda i dali inženjerima samopouzdanje da isporučuju izmene izvan svoje zone komfora.
+Tu su nam AI alati bili od ogromne pomoći. Ubrzali su učenje nepoznatog jezika i baze koda i dali inženjerima samopouzdanje da isporučuju izmene izvan svoje zone komfora.
 
 Ovo putovanje nas je zbližilo.
 
@@ -75,13 +75,13 @@ Platforma je postala pokretač. Omogućava nam da na potrebe klijenata odgovorim
 
 Veliki deo moje uloge bio je da pomognem inženjerima da prate tempo promena. Pravio sam interne alate, pisao veštine (skills) za naše AI agente za programiranje i držao radionice i obuke, kako bi se nove prakse proširile na ceo tim, a ne ostale kod nekolicine ljudi.
 
-## O onim memima
+## O onim mimovima
 
 Društvene mreže pune su mimova da će programeri uskoro ostati bez posla. Ne verujem u to. AI modeli čine pojedince i organizacije mnogo efikasnijim, ali prelazak iz tradicionalne „fabrike softvera” u agentsku zahteva mnogo rada: nove alate, nove navike, nove bezbednosne prakse i mnogo strpljenja. Taj posao rade inženjeri.
 
 ## Hvala
 
-Svima u Neu koji su bili deo ovog putovanja, od rukovodstva do naših mlađih inženjera: hvala vam. Bilo je izuzetno vreme da zajedno gradimo softver na početku nove ere inženjerstva.
+Svima u Neu koji su bili deo ovog putovanja, od rukovodstva do naših mlađih inženjera: hvala vam. Bilo je to izuzetno vreme za zajednički rad na softveru, na početku nove ere inženjerstva.
 
 ## Nova era
 

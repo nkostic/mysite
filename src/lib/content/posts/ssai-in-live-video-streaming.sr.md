@@ -13,9 +13,9 @@ Sutra počinjem novo poglavlje. Pre toga želim da se osvrnem na vreme provedeno
 
 ## Rad na daljinu, mnogo pre nego što je postao normalan
 
-Lumenalta, do 2024. poznata kao Clevertech, radi potpuno na daljinu od osnivanja 2000. godine, dve decenije pre nego što je pandemija rad na daljinu učinila uobičajenim. To iskustvo se vidi u svemu: u načinu na koji timovi komuniciraju, kako se gradi poverenje i kako ljudi napreduju.
+Lumenalta, do 2024. poznata kao Clevertech, radi potpuno na daljinu od osnivanja 2000. godine, dve decenije pre nego što je pandemija rad na daljinu učinila uobičajenim. To iskustvo se vidi u svemu: u tome kako timovi komuniciraju, kako se gradi poverenje i kako ljudi napreduju.
 
-Nijednog kolegu nisam upoznao uživo, a ipak su veze koje smo stvorili bile jake. Ljudi su zaista izuzetni, od direktora preko kouča do inženjera i menadžera. Posebno sam voleo obuke. Ideja da je svako lider provlači se kroz sve njih, a igranje Factorija zajedno na obuci za liderstvo je uspomena koju ću čuvati.
+Nijednog kolegu nisam upoznao uživo, a ipak su veze koje smo stvorili bile jake. Ljudi su zaista izuzetni, od direktora preko kouča do inženjera i menadžera. Posebno sam voleo obuke. Ideja da je svako lider provlači se kroz sve njih, a zajedničko igranje Factorija na obuci za liderstvo uspomena je koju ću čuvati.
 
 Tokom godina radio sam na mnogim projektima i pomagao različitim kompanijama da ostvare svoje ciljeve. Onaj na kom sam proveo najviše vremena, i iz kog sam najviše naučio, bio je ad server.
 
@@ -33,7 +33,7 @@ Serversko umetanje reklama (SSAI), poznato i kao „ad stitching”, prebacuje t
 
 Sa MediaTailorom, pauza uživo izgleda ovako:
 
-1. **Pauza se označi.** Enkoder uživo označava svaku reklamnu pauzu u strimu, obično SCTE-35 markerom.
+1. **Pauza se označava.** Enkoder uživo označava svaku reklamnu pauzu u strimu, obično SCTE-35 markerom.
 2. **Svaki gledalac dobija sesiju.** Plejer traži strim preko MediaTailora, koji za svakog gledaoca pravi ličnu sesiju i lični manifest, listu video segmenata.
 3. **Ad server odlučuje.** Kada dođe pauza, MediaTailor poziva ad server sa podacima o sesiji. Naš je bio servis u Gou koji smo napravili.
 4. **Odgovor stiže kao VAST.** Ad server odgovara VAST dokumentom, standardnim XML formatom sa listom reklama za pauzu.
@@ -49,7 +49,7 @@ Mnoge reklame u pauzi nisu unapred zakupljene. Prodaju se na aukciji koja traje 
 2. **Oglašivači licitiraju.** Platforme na strani potražnje (DSP) predstavljaju oglašivače. Svaka za delić sekunde odlučuje da li prilika odgovara nekoj njenoj kampanji i koliko da ponudi.
 3. **Najbolja ponuda pobeđuje.** Pobeđuje najviša ponuda, a pobednička reklama vraća se kao VAST kreativa, spremna da se ušije u strim.
 
-Cela aukcija mora da se završi za mnogo manje od sekunde, pre početka pauze. Sport uživo to otežava: hiljade gledalaca stižu do iste pauze u istom trenutku, i svaki od njih je posebna aukcija. Uz to, pauza se obično popunjava sa više reklama, takozvanim ad podom, i svaki pod mora da poštuje pravila, poput toga da se dva konkurentska brenda ne prikažu jedan za drugim.
+Cela aukcija mora da se završi za mnogo manje od sekunde, pre početka pauze. Sport uživo to otežava: hiljade gledalaca stižu do iste pauze u istom trenutku i svaki od njih je posebna aukcija. Uz to, pauza se obično popunjava sa više reklama, takozvanim ad podom, a svaki pod mora da poštuje pravila, poput toga da se dva konkurentska brenda ne prikažu jedan za drugim.
 
 ## Rad sa gigantima
 
@@ -57,7 +57,7 @@ Da bismo izgradili sopstvenu mrežu DSP i SSP platformi, povezali smo se sa mnog
 
 ## Hvala
 
-Mnogo sjajnih inženjera iz celog sveta radilo je na projektima koje sam vodio, i uvek ću se rado sećati vremena koje smo proveli zajedno.
+Mnogo sjajnih inženjera iz celog sveta radilo je na projektima koje sam vodio i uvek ću se rado sećati vremena koje smo proveli zajedno.
 
 Veliko hvala rukovodstvu Lumenalte, inženjerima i klijentima koji su nam verovali da ih približimo njihovim ciljevima.
 
