@@ -127,39 +127,6 @@
     </div>
   </section>
 
-  <section class="journey" aria-labelledby="journey-title">
-    <div class="journey-head">
-      <p class="eyebrow">{t.home.journeyLabel(places.length)}</p>
-      <h2 id="journey-title"><RevealText text={t.home.journeyHeading1} /> <span class="serif-accent"><RevealText text={t.home.journeyHeading2} start={2} /></span></h2>
-      <p class="journey-intro">{t.home.journeyIntro}</p>
-    </div>
-    <div class="journey-body">
-      <div class="journey-globe"><JourneyGlobe focus={focusPlace} /></div>
-      <div class="journey-places">
-        {#each [focusPlace ?? hub] as shown}
-          {@const place = places.find((item) => item.id === shown)}
-          {@const text = t.home.journeyPlaces[shown]}
-          <p class="place-detail" aria-live="polite"><span class="dot" class:home={shown === hub} class:accent={highlighted.includes(shown)} aria-hidden="true"></span><span class="name">{text.name}</span><span class="note">{text.note}</span>{#if place}<span class="coords">{formatCoordinate(place)}</span>{/if}</p>
-        {/each}
-        {#each regions as region}
-          <section class="region" aria-labelledby={`region-${region}`}>
-            <h3 id={`region-${region}`}>{t.home.journeyRegions[region]}</h3>
-            <ul>
-              {#each places.filter((place) => place.region === region) as place}
-                <li>
-                  <button type="button" aria-pressed={focusPlace === place.id} onclick={() => (focusPlace = place.id)}>
-                    <span class="dot" class:home={place.id === hub} class:accent={highlighted.includes(place.id)} aria-hidden="true"></span>{t.home.journeyPlaces[place.id].name}
-                  </button>
-                </li>
-              {/each}
-            </ul>
-          </section>
-        {/each}
-      </div>
-    </div>
-    <p class="journey-hint">{t.home.journeyHint}</p>
-  </section>
-
   <section class="journal" id="journal" aria-labelledby="journal-title">
     <div class="search-panel">
       <p class="eyebrow light">{t.home.searchEyebrow}</p>
@@ -229,6 +196,39 @@
         {/each}
       </ol>
     </div>
+  </section>
+
+  <section class="journey" aria-labelledby="journey-title">
+    <div class="journey-head">
+      <p class="eyebrow">{t.home.journeyLabel(places.length)}</p>
+      <h2 id="journey-title"><RevealText text={t.home.journeyHeading1} /> <span class="serif-accent"><RevealText text={t.home.journeyHeading2} start={2} /></span></h2>
+      <p class="journey-intro">{t.home.journeyIntro}</p>
+    </div>
+    <div class="journey-body">
+      <div class="journey-globe"><JourneyGlobe focus={focusPlace} /></div>
+      <div class="journey-places">
+        {#each [focusPlace ?? hub] as shown}
+          {@const place = places.find((item) => item.id === shown)}
+          {@const text = t.home.journeyPlaces[shown]}
+          <p class="place-detail" aria-live="polite"><span class="dot" class:home={shown === hub} class:accent={highlighted.includes(shown)} aria-hidden="true"></span><span class="name">{text.name}</span><span class="note">{text.note}</span>{#if place}<span class="coords">{formatCoordinate(place)}</span>{/if}</p>
+        {/each}
+        {#each regions as region}
+          <section class="region" aria-labelledby={`region-${region}`}>
+            <h3 id={`region-${region}`}>{t.home.journeyRegions[region]}</h3>
+            <ul>
+              {#each places.filter((place) => place.region === region) as place}
+                <li>
+                  <button type="button" aria-pressed={focusPlace === place.id} onclick={() => (focusPlace = place.id)}>
+                    <span class="dot" class:home={place.id === hub} class:accent={highlighted.includes(place.id)} aria-hidden="true"></span>{t.home.journeyPlaces[place.id].name}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/each}
+      </div>
+    </div>
+    <p class="journey-hint">{t.home.journeyHint}</p>
   </section>
 
   <section class="outside" aria-labelledby="outside-title">
