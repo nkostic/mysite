@@ -7,9 +7,9 @@ export const sr: Messages = {
   site: {
     name: "Nenad Kostić",
     title: "Nenad Kostić | Programer i avanturista",
-    description: "Nenad Kostić, softverski inženjer iz Kanade. Pišem o softverskom inženjerstvu, AI alatima i vremenu daleko od radnog stola.",
-    ogDescription: "Softversko inženjerstvo, AI alati i vreme daleko od radnog stola. Beleške softverskog inženjera iz Kanade.",
-    feedDescription: "Beleške o softverskom inženjerstvu, AI alatima i vremenu daleko od radnog stola.",
+    description: "Nenad Kostić, softverski inženjer iz Kanade. Pišem o razvoju softvera u eri veštačke inteligencije i vremenu daleko od radnog stola.",
+    ogDescription: "Razvoj softvera u eri veštačke inteligencije i vreme daleko od radnog stola. Beleške softverskog inženjera iz Kanade.",
+    feedDescription: "Beleške o razvoju softvera u eri veštačke inteligencije i vremenu daleko od radnog stola.",
     titleSuffix: "| Nenad Kostić",
   },
   common: {
@@ -28,7 +28,7 @@ export const sr: Messages = {
     eyebrow: "Nezavisni programerski dnevnik · 2026",
     heroLine1: "Programer",
     heroLine2: "Avanturista.",
-    heroNote: "Beleške o softverskom inženjerstvu, izgradnji uz veštačku inteligenciju i vremenu provedenom daleko od radnog stola.",
+    heroNote: "Beleške o razvoju softvera u eri veštačke inteligencije i vremenu provedenom daleko od radnog stola.",
     aboutAria: "O Nenadu",
     photoAlt: "Nenad Kostić",
     aboutLabel: "O meni / 01",

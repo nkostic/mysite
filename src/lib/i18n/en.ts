@@ -3,9 +3,9 @@ export const en = {
   site: {
     name: "Nenad Kostic",
     title: "Nenad Kostic | Developer & Adventurer",
-    description: "Nenad Kostic, software engineer in Canada. Writing on software engineering, AI tools, and time away from my desk.",
-    ogDescription: "Writing on software engineering, AI tools, and time away from my desk, from a software engineer in Canada.",
-    feedDescription: "Writing on software engineering, AI tools, and time away from my desk.",
+    description: "Nenad Kostic, software engineer in Canada. Writing on software development in the AI era, and time away from my desk.",
+    ogDescription: "Writing on software development in the AI era, and time away from my desk, from a software engineer in Canada.",
+    feedDescription: "Writing on software development in the AI era, and time away from my desk.",
     titleSuffix: "| Nenad Kostic",
   },
   common: {
@@ -24,7 +24,7 @@ export const en = {
     eyebrow: "Independent developer journal · 2026",
     heroLine1: "Developer",
     heroLine2: "Adventurer.",
-    heroNote: "Notes on software engineering, building with AI, and time spent away from my desk.",
+    heroNote: "Notes on software development in the AI era, and time spent away from my desk.",
     aboutAria: "About Nenad",
     photoAlt: "Nenad Kostic",
     aboutLabel: "About / 01",
