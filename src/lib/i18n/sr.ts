@@ -34,7 +34,7 @@ export const sr: Messages = {
     aboutLabel: "O meni / 01",
     intro: "Ja sam Nenad, softverski inženjer iz Kanade. Pravim softver uz pomoć AI modela i pomažem organizacijama da postignu svoje ciljeve.",
     currently: "Trenutno Principal Software Engineer u kompaniji Questrade.",
-    moreAbout: "Više o meni →",
+    moreAbout: "Više o meni",
     searchEyebrow: "Pretraga dnevnika",
     searchHeading: "Pronađite belešku.",
     searchLabel: "Pretraži članke",

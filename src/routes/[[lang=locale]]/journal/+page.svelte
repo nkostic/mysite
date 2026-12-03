@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from "$lib/Glyph.svelte";
   import { onMount } from "svelte";
   import { replaceState } from "$app/navigation";
   import { page } from "$app/state";
@@ -94,7 +95,7 @@
 <header class="site-header">
   <a class="mark" href={i18n.path("/")} aria-label={t.common.homeAria}>NK</a>
   <p>{t.journal.headerLabel}</p>
-  <div class="header-end"><LanguageSwitcher /><a class="back" href={i18n.path("/")}><span aria-hidden="true">←</span> {t.common.home}</a></div>
+  <div class="header-end"><LanguageSwitcher /><a class="back" href={i18n.path("/")}><Glyph name="left" /> {t.common.home}</a></div>
 </header>
 
 <main id="main-content" tabindex="-1">
@@ -104,7 +105,7 @@
     <div class="search">
     <label for="journal-search">{t.journal.searchLabel}</label>
     <div class="search-row">
-      <span aria-hidden="true">⌕</span>
+      <Glyph name="search" />
       <input id="journal-search" bind:this={searchInput} type="search" placeholder={t.common.searchPlaceholder} bind:value={query} oninput={queueSearch} autocomplete="off" aria-keyshortcuts="Meta+K Control+K" />
     </div>
     {#if hasArchive}
@@ -129,7 +130,7 @@
               <span class="summary">{post.summary}</span>
             {/if}
           </span>
-          <span class="arrow" aria-hidden="true">↗</span>
+          <span class="arrow" aria-hidden="true"><Glyph name="up-right" /></span>
         </a>
       </li>
     {:else}
@@ -156,7 +157,7 @@
   label { display: block; margin-bottom: 12px; }
   .search { min-width: 0; }
   .search-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; border-bottom: 2px solid; }
-  .search-row > span:first-child { font-size: 28px; }
+  .search-row > :global(.glyph) { font-size: 22px; }
   input { min-width: 0; padding: 14px 0; border: 0; background: transparent; font: inherit; font-size: 20px; }
   input::placeholder { color: var(--muted); opacity: 1; }
   .post-list { margin: 0; padding: 0; border: 2px solid; list-style: none; }
@@ -170,7 +171,7 @@
   .meta { display: flex; align-items: center; gap: 6px; }
   .summary { color: var(--muted); font-size: 13px; line-height: 1.4; }
   .post-list a:hover .summary { color: var(--on-ink-muted); }
-  .arrow { font-size: 26px; }
+  .arrow { font-size: 24px; line-height: 0; }
   .empty { padding: 40px; }
   .archive-toggle { display: inline-flex; align-items: center; gap: 10px; margin: 16px 0 0; cursor: pointer; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
   .archive-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); cursor: pointer; }

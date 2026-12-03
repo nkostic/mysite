@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from "$lib/Glyph.svelte";
   import { onMount } from "svelte";
   import type { PageData } from "./$types";
   import ArticleComments from "$lib/ArticleComments.svelte";
@@ -66,7 +67,7 @@
 <header class="site-header">
   <a class="mark" href={i18n.path("/")} aria-label={t.common.homeAria}>NK</a>
   <p>{t.journal.headerLabel}</p>
-  <div class="header-end"><LanguageSwitcher /><a class="back" href={i18n.path("/journal/")}><span aria-hidden="true">←</span> {t.common.allNotes}</a></div>
+  <div class="header-end"><LanguageSwitcher /><a class="back" href={i18n.path("/journal/")}><Glyph name="left" /> {t.common.allNotes}</a></div>
 </header>
 
 <div class="layout">
@@ -112,7 +113,7 @@
 </div>
 
 <footer class="foot">
-  <a href={i18n.path("/journal/")}><span aria-hidden="true">←</span> {t.article.backToJournal}</a>
+  <a href={i18n.path("/journal/")}><Glyph name="left" /> {t.article.backToJournal}</a>
   <a href={i18n.path("/")}>{t.site.name}</a>
 </footer>
 

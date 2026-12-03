@@ -30,7 +30,7 @@ export const en = {
     aboutLabel: "About / 01",
     intro: "I'm Nenad, a software engineer based in Canada. I build software with AI models and help organizations hit their goals.",
     currently: "Currently Principal Software Engineer at Questrade.",
-    moreAbout: "More about me →",
+    moreAbout: "More about me",
     searchEyebrow: "Search the journal",
     searchHeading: "Find a field note.",
     searchLabel: "Search articles",

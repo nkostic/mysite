@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from "$lib/Glyph.svelte";
   import { onMount } from "svelte";
   import AsciiPortrait from "$lib/AsciiPortrait.svelte";
   import BlueskyMark from "$lib/BlueskyMark.svelte";
@@ -98,8 +99,8 @@
   <a class="mark" href="#main-content" aria-label={t.common.homeAria}>NK</a>
   <p>{t.home.role}</p>
   <nav class="header-links" aria-label={t.home.primaryNav}>
-    <a href="#journal">{t.home.journal} <span aria-hidden="true">↓</span></a>
-    {#if siteConfig.features.blueskyPage}<a href={i18n.path("/bluesky/")}>{t.home.bluesky} <span aria-hidden="true">↗</span></a>{/if}
+    <a href="#journal">{t.home.journal} <Glyph name="down" /></a>
+    {#if siteConfig.features.blueskyPage}<a href={i18n.path("/bluesky/")}>{t.home.bluesky} <Glyph name="up-right" /></a>{/if}
     <LanguageSwitcher />
   </nav>
 </header>
@@ -122,7 +123,7 @@
     <div class="statement">
       <p class="eyebrow">{t.home.aboutLabel}</p>
       <p class="intro">{t.home.intro}</p>
-      <p class="profile-detail">{t.home.currently} <a href={i18n.path("/about/")}>{t.home.moreAbout}</a></p>
+      <p class="profile-detail">{t.home.currently} <a href={i18n.path("/about/")}>{t.home.moreAbout} <Glyph name="right" /></a></p>
     </div>
   </section>
 
@@ -166,7 +167,7 @@
       <div class="search-box">
         <label for="article-search">{t.home.searchLabel}</label>
         <div class="input-row">
-          <span aria-hidden="true">⌕</span>
+          <Glyph name="search" />
           <input
             id="article-search"
             bind:this={searchInput}
@@ -190,7 +191,7 @@
               <li>
                 <a href={result.url}>
                   <span>{result.title}</span>
-                  <span aria-hidden="true">↗</span>
+                  <Glyph name="up-right" />
                 </a>
               </li>
             {/each}
@@ -204,7 +205,7 @@
     <div class="posts-panel">
       <div class="section-heading">
         <p class="eyebrow">{t.home.latestEyebrow(Math.min(feed.length, 3))}</p>
-        <a href={i18n.path("/journal/")}>{t.common.allNotes} <span aria-hidden="true">↗</span></a>
+        <a href={i18n.path("/journal/")}>{t.common.allNotes} <Glyph name="up-right" /></a>
       </div>
 
       <ol class="post-list">
@@ -222,7 +223,7 @@
                   <span class="post-summary">{post.summary}</span>
                 {/if}
               </span>
-              <span class="post-arrow" aria-hidden="true">↗</span>
+              <span class="post-arrow" aria-hidden="true"><Glyph name="up-right" /></span>
             </a>
           </li>
         {/each}
@@ -256,12 +257,12 @@
 <footer>
   <p>{t.home.elsewhere}</p>
   <nav aria-label={t.home.socialAria}>
-    <a href="https://bsky.app/profile/nkostic.bsky.social" rel="me">Bluesky <span aria-hidden="true">↗</span></a>
-    <a href="https://x.com/Nesha8x8" rel="me">X <span aria-hidden="true">↗</span></a>
-    <a href="https://github.com/nkostic" rel="me">GitHub <span aria-hidden="true">↗</span></a>
-    <a href="https://www.linkedin.com/in/nenadkostic/" rel="me">LinkedIn <span aria-hidden="true">↗</span></a>
-    <a href="https://www.instagram.com/bitjoggler/" rel="me">Instagram <span aria-hidden="true">↗</span></a>
-    <a href="https://www.strava.com/athletes/80778536" rel="me">Strava <span aria-hidden="true">↗</span></a>
+    <a href="https://bsky.app/profile/nkostic.bsky.social" rel="me">Bluesky <Glyph name="up-right" /></a>
+    <a href="https://x.com/Nesha8x8" rel="me">X <Glyph name="up-right" /></a>
+    <a href="https://github.com/nkostic" rel="me">GitHub <Glyph name="up-right" /></a>
+    <a href="https://www.linkedin.com/in/nenadkostic/" rel="me">LinkedIn <Glyph name="up-right" /></a>
+    <a href="https://www.instagram.com/bitjoggler/" rel="me">Instagram <Glyph name="up-right" /></a>
+    <a href="https://www.strava.com/athletes/80778536" rel="me">Strava <Glyph name="up-right" /></a>
   </nav>
   <p class="copyright">© {new Date().getFullYear()} NK</p>
 </footer>
@@ -404,7 +405,7 @@
   .search-panel h2 { margin: 70px 0 30px; font-size: clamp(42px, 4.5vw, 72px); line-height: .95; letter-spacing: -.06em; }
   .search-box label { display: block; margin-bottom: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--on-panel-muted); }
   .input-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; border-bottom: 2px solid var(--on-panel); }
-  .input-row > span { font-size: 30px; transform: translateY(-2px); }
+  .input-row > :global(.glyph) { font-size: 24px; }
   input {
     width: 100%;
     padding: 15px 0 17px;
@@ -437,7 +438,7 @@
   .post-title.social-post { font-size: clamp(18px, 1.55vw, 24px); line-height: 1.08; }
   .post-summary { color: var(--muted); font-size: 12px; line-height: 1.35; }
   .post-list a:hover .post-summary { color: var(--on-ink-muted); }
-  .post-arrow { align-self: center; font-size: 22px; }
+  .post-arrow { align-self: center; font-size: 20px; line-height: 0; }
 
   footer { margin: 16px 48px 0; min-height: 104px; border-top: 2px solid; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; text-transform: uppercase; font-size: 11px; letter-spacing: .12em; font-weight: 700; }
   footer nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }

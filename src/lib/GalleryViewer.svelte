@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from "$lib/Glyph.svelte";
   import { untrack } from "svelte";
   import { closeGallery, gallery } from "$lib/gallery.svelte";
   import { i18n } from "$lib/i18n/state.svelte";
@@ -251,7 +252,7 @@
         <button type="button" onclick={() => zoomTo(scale / 1.5)} disabled={!zoomed} aria-label={t.zoomOut}><span aria-hidden="true">−</span></button>
         <button type="button" onclick={() => zoomTo(scale * 1.5)} disabled={scale >= MAX_SCALE} aria-label={t.zoomIn}><span aria-hidden="true">+</span></button>
         <button type="button" onclick={reset} disabled={!zoomed && x === 0 && y === 0} aria-label={t.resetZoom}><span aria-hidden="true">1:1</span></button>
-        <a href={item.src} target="_blank" rel="noreferrer">{t.openOriginal} <span aria-hidden="true">↗</span></a>
+        <a href={item.src} target="_blank" rel="noreferrer">{t.openOriginal} <Glyph name="up-right" /></a>
         <button type="button" class="close" onclick={closeGallery} aria-label={t.close}><span aria-hidden="true">×</span></button>
       </div>
     </header>
@@ -283,8 +284,8 @@
       {#if failed}<p class="status" role="alert">{t.failed}</p>{/if}
 
       {#if total > 1}
-        <button type="button" class="nav prev" onclick={() => go(-1)} aria-label={t.previous}><span aria-hidden="true">←</span></button>
-        <button type="button" class="nav next" onclick={() => go(1)} aria-label={t.next}><span aria-hidden="true">→</span></button>
+        <button type="button" class="nav prev" onclick={() => go(-1)} aria-label={t.previous}><Glyph name="left" /></button>
+        <button type="button" class="nav next" onclick={() => go(1)} aria-label={t.next}><Glyph name="right" /></button>
       {/if}
     </div>
 

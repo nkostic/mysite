@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from "$lib/Glyph.svelte";
   import BlueskyMark from "$lib/BlueskyMark.svelte";
 
   let { handle, displayName }: { handle: string; displayName: string } = $props();
@@ -10,7 +11,7 @@
     <strong>{displayName}</strong>
     <span>@{handle}</span>
   </span>
-  <span class="action">View profile <span aria-hidden="true">↗</span></span>
+  <span class="action">View profile <Glyph name="up-right" /></span>
 </a>
 
 <style>

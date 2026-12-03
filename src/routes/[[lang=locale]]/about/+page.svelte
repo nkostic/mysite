@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from "$lib/Glyph.svelte";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import AsciiPortrait from "$lib/AsciiPortrait.svelte";
   import PageHead from "$lib/PageHead.svelte";
@@ -13,7 +14,7 @@
 <header class="site-header">
   <a class="mark" href={i18n.path("/")} aria-label={t.common.homeAria}>NK</a>
   <p>{t.about.headerLabel}</p>
-  <div class="header-end"><LanguageSwitcher /><a class="back" href={i18n.path("/")}><span aria-hidden="true">←</span> {t.common.home}</a></div>
+  <div class="header-end"><LanguageSwitcher /><a class="back" href={i18n.path("/")}><Glyph name="left" /> {t.common.home}</a></div>
 </header>
 
 <main id="main-content" tabindex="-1">

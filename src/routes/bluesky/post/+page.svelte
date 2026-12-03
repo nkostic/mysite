@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from "$lib/Glyph.svelte";
   import { onMount } from "svelte";
   import type { Agent } from "@atproto/api";
   import type { BrowserOAuthClient, OAuthSession } from "@atproto/oauth-client-browser";
@@ -170,7 +171,7 @@
 <header class="site-header">
   <a class="mark" href="/" aria-label="NK, Nenad Kostic home">NK</a>
   <p>Bluesky post</p>
-  <div class="header-end"><ThemeToggle /><a class="back" href="/bluesky/"><span aria-hidden="true">←</span> All posts</a></div>
+  <div class="header-end"><ThemeToggle /><a class="back" href="/bluesky/"><Glyph name="left" /> All posts</a></div>
 </header>
 
 <main id="main-content" tabindex="-1">
@@ -215,7 +216,7 @@
           </ul>
           <div class="photos-bar">
             <span>{i18n.t.gallery.photos(total)}</span>
-            <button type="button" onclick={() => galleryList?.querySelector<HTMLElement>("a[data-full]")?.click()}>{i18n.t.gallery.viewAll} <span aria-hidden="true">↗</span></button>
+            <button type="button" onclick={() => galleryList?.querySelector<HTMLElement>("a[data-full]")?.click()}>{i18n.t.gallery.viewAll} <Glyph name="up-right" /></button>
           </div>
         </section>
       {/if}
@@ -304,7 +305,7 @@
       {/if}
 
       <footer>
-        <a href={post.url} target="_blank" rel="noreferrer">View original on Bluesky <span aria-hidden="true">↗</span></a>
+        <a href={post.url} target="_blank" rel="noreferrer">View original on Bluesky <Glyph name="up-right" /></a>
       </footer>
     </article>
   {/if}

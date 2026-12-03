@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from "$lib/Glyph.svelte";
   import { onMount } from "svelte";
   import BlueskyMark from "$lib/BlueskyMark.svelte";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
@@ -37,7 +38,7 @@
 <header class="site-header">
   <a class="mark" href={i18n.path("/")} aria-label={t.common.homeAria}>NK</a>
   <p>Bluesky / @{BLUESKY_HANDLE}</p>
-  <div class="header-end"><LanguageSwitcher /><a class="back" href={i18n.path("/")}><span aria-hidden="true">←</span> {t.common.home}</a></div>
+  <div class="header-end"><LanguageSwitcher /><a class="back" href={i18n.path("/")}><Glyph name="left" /> {t.common.home}</a></div>
 </header>
 
 <main id="main-content" tabindex="-1">
@@ -46,7 +47,7 @@
     <h1><RevealText text={t.bluesky.heading1} /><br /><span class="serif-accent"><RevealText text={t.bluesky.heading2} start={2} /></span></h1>
     <div class="profile-copy">
       <p>{t.bluesky.blurb}</p>
-      <a href={BLUESKY_PROFILE_URL} target="_blank" rel="me noreferrer">{t.bluesky.viewProfile(BLUESKY_HANDLE)} <span aria-hidden="true">↗</span></a>
+      <a href={BLUESKY_PROFILE_URL} target="_blank" rel="me noreferrer">{t.bluesky.viewProfile(BLUESKY_HANDLE)} <Glyph name="up-right" /></a>
     </div>
   </header>
 
@@ -57,7 +58,7 @@
   {:else if loadError}
     <div class="status" role="alert">
       <p>{loadError}</p>
-      <a href={BLUESKY_PROFILE_URL}>{t.bluesky.readOnBluesky} <span aria-hidden="true">↗</span></a>
+      <a href={BLUESKY_PROFILE_URL}>{t.bluesky.readOnBluesky} <Glyph name="up-right" /></a>
     </div>
   {:else}
     <ol class="post-list" aria-label={t.bluesky.listAria}>
@@ -68,7 +69,7 @@
             <span class="copy">
               <span class="meta"><BlueskyMark size={13} /> <time datetime={post.date}>{formatDate(locale, post.date)}</time></span>
               <span class="text">{post.text}</span>
-              <span class="read-post">{t.bluesky.readPost} <span aria-hidden="true">→</span></span>
+              <span class="read-post">{t.bluesky.readPost} <Glyph name="right" /></span>
             </span>
           </a>
         </li>
