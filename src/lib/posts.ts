@@ -45,12 +45,12 @@ const sources: PostSource[] = [
     translations: {
       en: {
         title: "Mission React Native",
-        summary: "Eight months at Neo Financial: moving two native apps to React Native and Expo the brownfield way, one engineering team, and building with AI models.",
+        summary: "Eight months at Neo Financial: bringing web, iOS and Android onto shared React Native the brownfield way, one engineering team, and building with AI models.",
         tags: ["Career", "React Native", "AI"],
       },
       sr: {
         title: "Misija React Native",
-        summary: "Osam meseci u Neo Financialu: prelazak dve nativne aplikacije na React Native i Expo postepeno, jedan inženjerski tim i rad uz AI modele.",
+        summary: "Osam meseci u Neo Financialu: veb, iOS i Android postepeno na zajedničkom React Nativeu, jedan inženjerski tim i rad uz AI modele.",
         tags: ["Karijera", "React Native", "AI"],
       },
     },

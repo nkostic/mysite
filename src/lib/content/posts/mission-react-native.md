@@ -22,40 +22,35 @@ Faster tools did not make the work simpler. They brought new questions to every 
 
 ## Brownfield, not big bang
 
-We did not stop the world to rewrite our apps. Customers were using them every day, and the features kept coming. So we took the brownfield approach: bring React Native into the existing iOS and Android apps, prove it in production, and grow it from the inside. In less than four months the polystack platform was in place, and the native apps never stopped shipping.
+We did not stop the world to rewrite our apps. Customers used them every day, and new features kept coming. So we took the brownfield approach: bring React Native into the existing web, iOS and Android apps, prove it in production, and grow it from the inside. In less than four months the polystack platform was in place, and none of the apps ever stopped shipping.
+
+> We never stopped shipping. React Native grew inside the apps our customers already used.
 
 <MigrationPath />
 
-### 1. React Native first
+### React Native first
 
-We started with a React Native workspace next to the native apps. New features were built there as packages, and existing screens from the native apps were rebuilt in React Native, one at a time. Every package was written once and ran on both platforms.
+We started with a React Native workspace next to the existing apps. New features were built there as packages, and existing screens were rebuilt in React Native, one at a time. Each package was written once and ran on iOS, Android and the web.
 
-### 2. Shipped as native dependencies
+### Shipped as dependencies
 
-The native apps did not need Node or a JavaScript toolchain to use any of it. We packaged React Native as ordinary native libraries: an AAR published for Gradle on Android, and an XCFramework distributed through Swift Package Manager on iOS. To a native engineer, React Native was simply another dependency with a version number. The native release trains kept running, and each release carried a little more React Native.
+None of the apps had to change how it was built to use the new packages. The web app took them from npm. On mobile, we packaged React Native as ordinary native libraries: an AAR published for Gradle on Android, and an XCFramework distributed through Swift Package Manager on iOS. To a native engineer, React Native was simply another dependency with a version number. The release trains kept running, and each release carried a little more React Native.
 
-This is the same model the [Expo brownfield guide](https://docs.expo.dev/brownfield/overview/) calls the isolated approach. The native app consumes React Native like any other library, so the two worlds can move at their own pace.
+This is the same model the [Expo brownfield guide](https://docs.expo.dev/brownfield/overview/) calls the isolated approach. The host app consumes React Native like any other library, so each side can move at its own pace.
 
-### 3. Rebuild everything
+### Rebuild everything
 
-Release after release, more of the app moved over. What stayed native was the frame: app start-up, navigation between the native and React Native worlds, and the platform integrations that only Swift and Kotlin can reach. The native apps slowly became thin shells around React Native.
+Release after release, more of each app moved to the shared packages. What stayed native was the frame: app start-up, navigation between the native and React Native worlds, and the platform integrations that only Swift and Kotlin can reach. The native apps were becoming thin shells around React Native.
 
-### 4. Move into Expo
+### The road ahead: Expo and EAS
 
-Once the shells were thin enough, we turned the model inside out. Instead of native apps hosting React Native, an [Expo](https://expo.dev/) app became the host, and the remaining Swift and Kotlin code moved into it as native modules. Swift and Kotlin did not disappear. They became focused modules with a clear interface, and everything around them became one app.
+When I moved on, the next phase was already clear. Once the shells are thin enough, the model turns inside out. Instead of native apps hosting React Native, one [Expo](https://expo.dev/) app becomes the host for iOS, Android and the web, and the remaining Swift and Kotlin code moves into it as native modules.
 
-### 5. EAS in the mix
-
-With one Expo app, [EAS](https://expo.dev/eas) (Expo Application Services) could run the delivery pipeline:
-
-- **EAS Build** builds the iOS and Android binaries in the cloud.
-- **EAS Update** ships JavaScript and asset changes over the air. A build only accepts updates made for its runtime version, so an update can never reach a binary it does not fit.
-- **EAS Submit** sends the builds to the App Store and Google Play.
-- **EAS Workflows** ties them together in pipelines. A fingerprint of the native layer decides whether a change needs a new store build or can ship as an over-the-air update.
+From there, [EAS](https://expo.dev/eas) (Expo Application Services) can run the whole delivery pipeline: EAS Build for cloud builds, EAS Update for over-the-air updates, EAS Submit for the app stores, and EAS Workflows to tie them together. I left before that phase began, and I'm excited to watch the team take it there.
 
 ## Why Expo
 
-Gradual adoption is harder than it sounds. It took a lot of tooling to let native and React Native code live side by side, ship together and be tested together. Expo gave us much of that tooling and a developer experience that made working across the stack a pleasure instead of a chore: a large set of well-maintained native modules, a clear way to write our own in Swift and Kotlin, native configuration kept as code, and a delivery pipeline built for React Native.
+Gradual adoption is harder than it sounds. It took a lot of tooling to let native and React Native code live side by side, ship together and be tested together. Adopting Expo gave us much of that tooling and a developer experience that made working across the stack a pleasure instead of a chore: a large set of well-maintained native modules and a clear way to write our own in Swift and Kotlin. It also set up the road ahead, since the same tools lead naturally to one Expo app.
 
 ## Three silos, one team
 
@@ -71,7 +66,7 @@ The journey brought us together.
 
 The new platform paid off where it matters most: for our customers.
 
-- **Over-the-air updates.** With EAS Update, many fixes and improvements reach customers without waiting for an app store release.
+- **Over-the-air updates.** Many fixes and improvements reach customers without waiting for an app store release.
 - **Faster release trains.** One codebase means one plan, and changes ship sooner.
 - **A better testing strategy.** We invested in end-to-end testing, so we could move faster with more confidence.
 

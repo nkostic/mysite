@@ -1,71 +1,110 @@
 <script lang="ts">
-  // The brownfield path from two native apps to one Expo app, as five stages. Each stage has a small drawing
-  // (decorative) next to its title and description (real text, read in order by assistive tech).
-  type Stage = { title: string; text: string };
+  import { android, apple, expo, react } from "$lib/brand-icons";
+
+  // The brownfield path from three codebases (web, iOS, Android) to shared React Native packages, and the
+  // planned move into one Expo app with EAS. Each stage has a small drawing (decorative) next to its title and
+  // description (real text, read in order by assistive tech). The last stage is drawn dashed: it is the plan.
+  type Stage = { title: string; text: string; planned?: boolean };
   let {
-    label = "From native apps to Expo, in five stages",
-    native = "Native (Swift, Kotlin)",
-    rn = "React Native",
+    label = "From three codebases to shared React Native",
+    native = "Platform code (web, Swift, Kotlin)",
+    rn = "Shared React Native",
+    plannedLabel = "The road ahead",
+    names = { web: "Web", android: "Android", ios: "iOS" },
     stages = [
-      { title: "Two native apps", text: "An iOS app in Swift and an Android app in Kotlin, built by separate teams." },
-      { title: "React Native first", text: "New features are built as React Native packages, and existing screens are rebuilt one by one." },
-      { title: "Shipped as dependencies", text: "React Native is packaged as an AAR for Gradle and an XCFramework for Swift Package Manager. The native apps keep shipping." },
-      { title: "Rebuild everything", text: "Release after release, more of the app moves over until the native apps are thin shells." },
-      { title: "One Expo app, with EAS", text: "The shells move into an Expo app as native modules. EAS builds, updates and submits it." },
+      { title: "Three codebases", text: "A web app in TypeScript and React, an iOS app in Swift and an Android app in Kotlin, each built by its own team." },
+      { title: "React Native first", text: "New features are built once as React Native packages, and existing screens are rebuilt one by one." },
+      { title: "Shipped as dependencies", text: "The packages reach the web through npm, Android as an AAR through Gradle, and iOS as an XCFramework through Swift Package Manager. Every app keeps shipping." },
+      { title: "Rebuild everything", text: "Release after release, more of each app moves to the shared packages, and the native apps become thin shells." },
+      { title: "Next: one Expo app, with EAS", text: "The plan: move the shells into one Expo app for iOS, Android and web, with EAS for builds, over-the-air updates and store submissions.", planned: true },
     ],
-  }: { label?: string; native?: string; rn?: string; stages?: Stage[] } = $props();
+  }: { label?: string; native?: string; rn?: string; plannedLabel?: string; names?: { web: string; android: string; ios: string }; stages?: Stage[] } = $props();
+
+  // Targets along the bottom: a browser window and two phones.
+  const web = { x: 6, y: 48, w: 60, h: 40, cx: 36 };
+  const droid = { x: 84, y: 44, w: 26, h: 44, cx: 97 };
+  const ios = { x: 126, y: 44, w: 26, h: 44, cx: 139 };
+  type Mode = "native" | "part" | "shell" | "planned";
 </script>
 
-{#snippet phone(x: number, name: string, rnHeight = 0, shell = false)}
-  <rect class={shell ? "shell" : "native"} x={x} y="10" width="26" height="46" rx="4" />
-  {#if rnHeight}<rect class="rn" x={x + (shell ? 2.4 : 3)} y={56 - (shell ? 2.4 : 3) - rnHeight} width={26 - (shell ? 4.8 : 6)} height={rnHeight} rx="2" />{/if}
-  <text class="t" x={x + 13} y="64" text-anchor="middle">{name}</text>
+{#snippet icon(d: string, x: number, y: number, size = 5, cls = "mark")}
+  <path class={cls} {d} transform={`translate(${x} ${y}) scale(${size / 24})`} />
+{/snippet}
+
+{#snippet globe(x: number, y: number, size = 5)}
+  <g class="globe" transform={`translate(${x} ${y}) scale(${size / 24})`}>
+    <circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2c3 3 4.5 6.5 4.5 10S15 19 12 22M12 2C9 5 7.5 8.5 7.5 12S9 19 12 22" />
+  </g>
+{/snippet}
+
+{#snippet targets(mode: Mode)}
+  <!-- web: a browser window -->
+  <g class={`t-${mode}`}>
+    <rect class="body" x={web.x} y={web.y} width={web.w} height={web.h} rx="3" />
+    <line class="bar" x1={web.x} x2={web.x + web.w} y1={web.y + 6} y2={web.y + 6} />
+    {#each [0, 1, 2] as dot}<circle class="dot" cx={web.x + 4 + dot * 3} cy={web.y + 3} r=".8" />{/each}
+    {#if mode !== "native"}<rect class="fill" x={web.x + 3} y={mode === "part" ? web.y + web.h - 13 : web.y + 9} width={web.w - 6} height={mode === "part" ? 10 : web.h - 12} rx="1.5" />{/if}
+    {#each [droid, ios] as phone}
+      <rect class="body" x={phone.x} y={phone.y} width={phone.w} height={phone.h} rx="4" />
+      {#if mode !== "native"}<rect class="fill" x={phone.x + 3} y={mode === "part" ? phone.y + phone.h - 15 : phone.y + 3} width={phone.w - 6} height={mode === "part" ? 12 : phone.h - 6} rx="2" />{/if}
+    {/each}
+  </g>
+  {@render globe(web.cx - 9, 91.2, 4.6)}<text class="t" x={web.cx - 3} y="95" >{names.web}</text>
+  {@render icon(android, droid.cx - 11, 91.2, 4.6)}<text class="t" x={droid.cx - 5} y="95">{names.android}</text>
+  {@render icon(apple, ios.cx - 6, 91, 4.6)}<text class="t" x={ios.cx} y="95">{names.ios}</text>
+{/snippet}
+
+{#snippet workspace()}
+  <rect class="ws" x="50" y="4" width="60" height="30" rx="4" />
+  {@render icon(react, 54, 8, 7, "react")}
+  {#each [0, 1] as r}{#each [0, 1, 2, 3] as c}<rect class="rn tile" style:--d={r * 4 + c} x={64 + c * 11} y={8 + r * 12} width="9" height="9" rx="1.5" />{/each}{/each}
 {/snippet}
 
 <figure class="path">
   <figcaption>
     <span>{label}</span>
-    <span class="legend"><i class="k-native"></i>{native}<i class="k-rn"></i>{rn}</span>
+    <span class="legend"><span><i class="k-native"></i>{native}</span><span><i class="k-rn"></i>{rn}</span></span>
   </figcaption>
   <ol>
     {#each stages as stage, i}
-      <li>
-        <svg viewBox="0 0 120 73" aria-hidden="true">
+      <li class:planned={stage.planned}>
+        <svg viewBox="0 0 160 104" aria-hidden="true">
           {#if i === 0}
-            {@render phone(30, "Android")}
-            {@render phone(64, "iOS")}
+            {@render targets("native")}
           {:else if i === 1}
-            {@render phone(6, "Android")}
-            {@render phone(88, "iOS")}
-            <rect class="ws" x="42" y="10" width="36" height="46" rx="4" />
-            {#each [0, 1, 2] as r}{#each [0, 1] as c}<rect class="rn tile" style:--d={r * 2 + c} x={47 + c * 14} y={15 + r * 13} width="12" height="10" rx="1.5" />{/each}{/each}
-            <text class="t" x="60" y="64" text-anchor="middle">RN</text>
+            {@render workspace()}
+            {@render targets("native")}
           {:else if i === 2}
-            {@render phone(14, "Android", 14)}
-            {@render phone(80, "iOS", 14)}
-            <text class="t s" x="27" y="70" text-anchor="middle">AAR · Gradle</text>
-            <text class="t s" x="93" y="70" text-anchor="middle">XCFramework · SPM</text>
-            <rect class="ws" x="48" y="18" width="24" height="28" rx="4" />
-            {#each [0, 1] as r}{#each [0, 1] as c}<rect class="rn" x={51.5 + c * 9} y={21.5 + r * 11.5} width="8" height="9" rx="1.5" />{/each}{/each}
-            <path class="flow" d="M48 38 C 44 38, 44 44, 40 44" />
-            <path class="flow" d="M72 38 C 76 38, 76 44, 80 44" />
+            {@render workspace()}
+            <path class="flow" d={`M66 34 C 66 42, ${web.cx} 40, ${web.cx} ${web.y}`} />
+            <path class="flow" d={`M80 34 C 80 40, ${droid.cx} 38, ${droid.cx} ${droid.y}`} />
+            <path class="flow" d={`M94 34 C 94 40, ${ios.cx} 38, ${ios.cx} ${ios.y}`} />
+            {@render targets("part")}
+            <text class="t s" x={web.cx} y="102" text-anchor="middle">npm</text>
+            <text class="t s" x={droid.cx} y="102" text-anchor="middle">AAR · Gradle</text>
+            <text class="t s" x={ios.cx + 2} y="102" text-anchor="middle">XCFramework · SPM</text>
           {:else if i === 3}
-            {@render phone(30, "Android", 40.6, true)}
-            {@render phone(64, "iOS", 40.6, true)}
+            {@render workspace()}
+            <path class="flow" d={`M66 34 C 66 42, ${web.cx} 40, ${web.cx} ${web.y}`} />
+            <path class="flow" d={`M80 34 C 80 40, ${droid.cx} 38, ${droid.cx} ${droid.y}`} />
+            <path class="flow" d={`M94 34 C 94 40, ${ios.cx} 38, ${ios.cx} ${ios.y}`} />
+            {@render targets("shell")}
           {:else}
-            <rect class="rn" x="30" y="10" width="26" height="46" rx="4" />
-            <text class="t on" x="43" y="35" text-anchor="middle">Expo</text>
-            <text class="t" x="43" y="64" text-anchor="middle">iOS · Android</text>
+            <rect class="expo-box" x="44" y="4" width="50" height="30" rx="4" />
+            {@render icon(expo, 49, 12.5, 12, "expo")}
+            <text class="t big" x="64" y="21.4">Expo</text>
             {#each ["Build", "Update", "Submit"] as chip, c}
-              <rect class="chip" x="66" y={12 + c * 15} width="26" height="10" rx="5" />
-              <text class="t" x="79" y={18.4 + c * 15} text-anchor="middle">{chip}</text>
-              <path class="flow" d={`M56 ${20 + c * 13} L66 ${17 + c * 15}`} />
+              <rect class="chip" x="104" y={3 + c * 11} width="50" height="8.6" rx="4.3" />
+              <text class="t" x="129" y={8.6 + c * 11} text-anchor="middle">EAS {chip}</text>
             {/each}
-            <text class="t" x="98" y="34" text-anchor="start">EAS</text>
+            <path class="flow" d={`M60 34 C 60 42, ${web.cx} 40, ${web.cx} ${web.y}`} />
+            <path class="flow" d={`M72 34 C 72 40, ${droid.cx} 38, ${droid.cx} ${droid.y}`} />
+            <path class="flow" d={`M84 34 C 84 40, ${ios.cx} 38, ${ios.cx} ${ios.y}`} />
+            {@render targets("planned")}
           {/if}
         </svg>
         <div class="copy">
-          <span class="num">{String(i + 1).padStart(2, "0")}</span>
+          <span class="num">{String(i + 1).padStart(2, "0")}{#if stage.planned}<span class="badge">{plannedLabel}</span>{/if}</span>
           <strong>{stage.title}</strong>
           <p>{stage.text}</p>
         </div>
@@ -79,34 +118,56 @@
   :global(html[data-theme="dark"]) .path { --go: #2fd38a; }
   @media (prefers-color-scheme: dark) { :global(html:not([data-theme="light"])) .path { --go: #2fd38a; } }
   figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
-  .legend { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .legend { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
+  .legend > span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-  .legend i + i, .legend i:nth-of-type(2) { margin-left: 10px; }
   .k-native { background: var(--ink); }
   .k-rn { background: var(--go); }
   ol { list-style: none; margin: 0; padding: 0; }
-  li { position: relative; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+  li { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 28px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
   li:first-child { border-top: 0; }
   svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .native { fill: var(--ink); }
-  .shell { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+
+  /* targets */
+  .t-native .body { fill: var(--ink); }
+  .t-native .bar { stroke: var(--surface-alt); stroke-width: .5; }
+  .t-native .dot { fill: var(--surface-alt); }
+  .t-part .body { fill: var(--ink); }
+  .t-part .bar { stroke: var(--surface-alt); stroke-width: .5; }
+  .t-part .dot { fill: var(--surface-alt); }
+  .t-shell .body { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .t-shell .bar { stroke: var(--ink); stroke-width: .8; }
+  .t-shell .dot { fill: var(--ink); }
+  .t-planned .body { fill: none; stroke: var(--go); stroke-width: .8; stroke-dasharray: 2 1.4; }
+  .t-planned .bar { stroke: var(--go); stroke-width: .5; stroke-dasharray: 2 1.4; }
+  .t-planned .dot { fill: var(--go); }
+  .fill { fill: var(--go); }
+  .t-planned .fill { fill: var(--go); fill-opacity: .28; }
+
   .rn { fill: var(--go); }
   .ws { fill: none; stroke: var(--go); stroke-width: .7; stroke-dasharray: 2 1.4; }
-  .chip { fill: none; stroke: var(--ink); stroke-width: .6; }
+  .expo-box { fill: none; stroke: var(--go); stroke-width: .8; stroke-dasharray: 2 1.4; }
+  .chip { fill: none; stroke: var(--muted); stroke-width: .5; stroke-dasharray: 1.6 1.2; }
   .flow { fill: none; stroke: var(--muted); stroke-width: .6; stroke-dasharray: 1.4 1.2; }
-  .t { font: 750 4.2px Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
-  .t.s { font-size: 3.6px; }
-  .t.on { fill: var(--surface-alt); font-size: 5px; letter-spacing: .04em; text-transform: none; }
+  .mark { fill: var(--ink); }
+  .react { fill: var(--go); }
+  .expo { fill: var(--ink); }
+  .globe { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .t { font: 750 4px Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
+  .t.s { font-size: 3.4px; }
+  .t.big { font-size: 7px; letter-spacing: 0; text-transform: none; fill: var(--ink); }
+
   .copy { display: grid; gap: 4px; }
-  .num { font-size: 10px; font-weight: 750; letter-spacing: .14em; color: var(--go); }
+  .num { display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 750; letter-spacing: .14em; color: var(--go); }
+  .badge { padding: 3px 8px; border: 1px dashed var(--go); border-radius: 999px; font-size: 9px; text-transform: uppercase; }
   strong { font-size: 19px; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
   .copy p { margin: 0 !important; color: var(--muted); font-size: 15px; line-height: 1.5; }
-  .tile { transform-box: fill-box; transform-origin: center; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--d) * .12s); }
+  .tile { transform-box: fill-box; transform-origin: center; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--d) * .08s); }
   @keyframes pop { from { transform: scale(0); } }
   @media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
   @media (max-width: 620px) {
     .path { padding: 18px 16px 4px; }
-    li { grid-template-columns: 1fr; gap: 10px; padding: 16px 0; }
-    svg { max-width: 320px; }
+    li { grid-template-columns: 1fr; gap: 12px; padding: 18px 0; }
+    svg { max-width: 340px; }
   }
 </style>

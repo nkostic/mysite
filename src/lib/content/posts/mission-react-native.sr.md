@@ -22,46 +22,41 @@ Brži alati nisu učinili posao jednostavnijim. Doneli su nova pitanja svakom de
 
 ## Postepeno, a ne sve odjednom
 
-Nismo zaustavili svet da bismo prepisali aplikacije. Klijenti su ih koristili svakog dana, a nove funkcionalnosti su stalno stizale. Zato smo izabrali „brownfield” pristup: uvesti React Native u postojeće iOS i Android aplikacije, dokazati ga u produkciji i rasti iznutra. Za manje od četiri meseca polystack platforma je bila postavljena, a nativne aplikacije nijednom nisu prestale da se isporučuju.
+Nismo zaustavili svet da bismo prepisali aplikacije. Klijenti su ih koristili svakog dana, a nove funkcionalnosti su stalno stizale. Zato smo izabrali „brownfield” pristup: uvesti React Native u postojeće veb, iOS i Android aplikacije, dokazati ga u produkciji i rasti iznutra. Za manje od četiri meseca polystack platforma je bila postavljena, a nijedna aplikacija nije prestala da se isporučuje.
 
-<MigrationPath label="Od nativnih aplikacija do Expoa, u pet koraka" native="Nativno (Swift, Kotlin)" rn="React Native" stages={[
-  { title: "Dve nativne aplikacije", text: "iOS aplikacija u Swiftu i Android aplikacija u Kotlinu, koje grade odvojeni timovi." },
-  { title: "Prvo React Native", text: "Nove funkcionalnosti nastaju kao React Native paketi, a postojeći ekrani se prepisuju jedan po jedan." },
-  { title: "Isporuka kao zavisnosti", text: "React Native se pakuje kao AAR za Gradle i XCFramework za Swift Package Manager. Nativne aplikacije nastavljaju da se isporučuju." },
-  { title: "Sve iznova", text: "Izdanje za izdanjem, sve veći deo aplikacije prelazi, dok nativne aplikacije ne postanu tanke ljuske." },
-  { title: "Jedna Expo aplikacija, uz EAS", text: "Ljuske prelaze u Expo aplikaciju kao nativni moduli. EAS je gradi, ažurira i šalje u prodavnice." },
+> Nikada nismo prestali da isporučujemo. React Native je rastao unutar aplikacija koje su naši klijenti već koristili.
+
+<MigrationPath label="Od tri baze koda do zajedničkog React Nativea" native="Kod platforme (veb, Swift, Kotlin)" rn="Zajednički React Native" plannedLabel="Sledeći korak" names={{ web: "Veb", android: "Android", ios: "iOS" }} stages={[
+  { title: "Tri baze koda", text: "Veb aplikacija u TypeScriptu i Reactu, iOS aplikacija u Swiftu i Android aplikacija u Kotlinu, svaku gradi poseban tim." },
+  { title: "Prvo React Native", text: "Nove funkcionalnosti nastaju jednom, kao React Native paketi, a postojeći ekrani se prepisuju jedan po jedan." },
+  { title: "Isporuka kao zavisnosti", text: "Paketi stižu do veba preko npm-a, do Androida kao AAR preko Gradlea, a do iOS-a kao XCFramework preko Swift Package Managera. Svaka aplikacija nastavlja da se isporučuje." },
+  { title: "Sve iznova", text: "Izdanje za izdanjem, sve veći deo svake aplikacije prelazi na zajedničke pakete, a nativne aplikacije postaju tanke ljuske." },
+  { title: "Sledeće: jedna Expo aplikacija, uz EAS", text: "Plan: preseliti ljuske u jednu Expo aplikaciju za iOS, Android i veb, uz EAS za buildove, ažuriranja preko mreže i slanje u prodavnice.", planned: true },
 ]} />
 
-### 1. Prvo React Native
+### Prvo React Native
 
-Počeli smo sa React Native radnim prostorom pored nativnih aplikacija. Nove funkcionalnosti pravili smo tamo kao pakete, a postojeće ekrane iz nativnih aplikacija prepisivali smo u React Native, jedan po jedan. Svaki paket napisan je jednom i radio je na obe platforme.
+Počeli smo sa React Native radnim prostorom pored postojećih aplikacija. Nove funkcionalnosti pravili smo tamo kao pakete, a postojeće ekrane prepisivali smo u React Native, jedan po jedan. Svaki paket napisan je jednom i radio je na iOS-u, Androidu i vebu.
 
-### 2. Isporuka kao nativne zavisnosti
+### Isporuka kao zavisnosti
 
-Nativnim aplikacijama nije trebao Node niti JavaScript alati da bi sve to koristile. React Native smo pakovali kao obične nativne biblioteke: AAR objavljen za Gradle na Androidu i XCFramework distribuiran preko Swift Package Managera na iOS-u. Za nativnog inženjera, React Native je bio samo još jedna zavisnost sa brojem verzije. Nativni ciklusi izdanja tekli su dalje, a svako izdanje nosilo je malo više React Nativea.
+Nijedna aplikacija nije morala da menja način na koji se gradi da bi koristila nove pakete. Veb aplikacija ih je uzimala iz npm-a. Na mobilnim platformama pakovali smo React Native kao obične nativne biblioteke: AAR objavljen za Gradle na Androidu i XCFramework distribuiran preko Swift Package Managera na iOS-u. Za nativnog inženjera, React Native je bio samo još jedna zavisnost sa brojem verzije. Ciklusi izdanja tekli su dalje, a svako izdanje nosilo je malo više React Nativea.
 
-To je isti model koji [Expo vodič za brownfield](https://docs.expo.dev/brownfield/overview/) naziva izolovanim pristupom. Nativna aplikacija koristi React Native kao bilo koju drugu biblioteku, pa se dva sveta mogu kretati svojim tempom.
+To je isti model koji [Expo vodič za brownfield](https://docs.expo.dev/brownfield/overview/) naziva izolovanim pristupom. Aplikacija domaćin koristi React Native kao bilo koju drugu biblioteku, pa svaka strana može da se kreće svojim tempom.
 
-### 3. Sve iznova
+### Sve iznova
 
-Izdanje za izdanjem, sve veći deo aplikacije je prelazio. Nativni je ostao okvir: pokretanje aplikacije, navigacija između nativnog i React Native sveta i integracije sa platformom do kojih mogu da dođu samo Swift i Kotlin. Nativne aplikacije polako su postale tanke ljuske oko React Nativea.
+Izdanje za izdanjem, sve veći deo svake aplikacije prelazio je na zajedničke pakete. Nativni je ostao okvir: pokretanje aplikacije, navigacija između nativnog i React Native sveta i integracije sa platformom do kojih mogu da dođu samo Swift i Kotlin. Nativne aplikacije postajale su tanke ljuske oko React Nativea.
 
-### 4. Prelazak u Expo
+### Put napred: Expo i EAS
 
-Kada su ljuske postale dovoljno tanke, okrenuli smo model naopačke. Umesto da nativne aplikacije hostuju React Native, [Expo](https://expo.dev/) aplikacija je postala domaćin, a preostali Swift i Kotlin kod prešao je u nju kao nativni moduli. Swift i Kotlin nisu nestali. Postali su fokusirani moduli sa jasnim interfejsom, a sve oko njih postalo je jedna aplikacija.
+Kada sam otišao, sledeća faza je već bila jasna. Kada ljuske postanu dovoljno tanke, model se okreće naopačke. Umesto da nativne aplikacije hostuju React Native, jedna [Expo](https://expo.dev/) aplikacija postaje domaćin za iOS, Android i veb, a preostali Swift i Kotlin kod prelazi u nju kao nativni moduli.
 
-### 5. EAS u igri
-
-Sa jednom Expo aplikacijom, [EAS](https://expo.dev/eas) (Expo Application Services) je mogao da vodi ceo proces isporuke:
-
-- **EAS Build** gradi iOS i Android binarne fajlove u oblaku.
-- **EAS Update** isporučuje izmene JavaScripta i resursa preko mreže. Build prihvata samo ažuriranja napravljena za njegovu verziju okruženja (runtime version), pa ažuriranje nikad ne stiže do binarnog fajla kom ne odgovara.
-- **EAS Submit** šalje buildove u App Store i Google Play.
-- **EAS Workflows** sve to povezuje u procese. Otisak (fingerprint) nativnog sloja odlučuje da li izmena zahteva novi build za prodavnicu ili može da se isporuči kao ažuriranje preko mreže.
+Odatle [EAS](https://expo.dev/eas) (Expo Application Services) može da vodi ceo proces isporuke: EAS Build za buildove u oblaku, EAS Update za ažuriranja preko mreže, EAS Submit za prodavnice aplikacija i EAS Workflows da sve to poveže. Otišao sam pre nego što je ta faza počela i radujem se da vidim kako će je tim sprovesti.
 
 ## Zašto Expo
 
-Postepeno usvajanje teže je nego što zvuči. Trebalo je mnogo alata da nativni i React Native kod žive jedan pored drugog, da se zajedno isporučuju i zajedno testiraju. Expo nam je dao veliki deo tih alata i iskustvo razvoja zbog kog je rad kroz ceo stek bio zadovoljstvo, a ne muka: veliki skup dobro održavanih nativnih modula, jasan način da pišemo sopstvene u Swiftu i Kotlinu, nativnu konfiguraciju čuvanu kao kod i proces isporuke napravljen za React Native.
+Postepeno usvajanje teže je nego što zvuči. Trebalo je mnogo alata da nativni i React Native kod žive jedan pored drugog, da se zajedno isporučuju i zajedno testiraju. Usvajanje Expoa dalo nam je veliki deo tih alata i iskustvo razvoja zbog kog je rad kroz ceo stek bio zadovoljstvo, a ne muka: veliki skup dobro održavanih nativnih modula i jasan način da pišemo sopstvene u Swiftu i Kotlinu. Takođe je otvorio put napred, jer isti alati prirodno vode ka jednoj Expo aplikaciji.
 
 ## Od tri silosa do jednog tima
 
@@ -77,7 +72,7 @@ Ovo putovanje nas je zbližilo.
 
 Nova platforma se isplatila tamo gde je najvažnije: kod naših klijenata.
 
-- **Ažuriranja preko mreže (OTA).** Uz EAS Update, mnoge ispravke i poboljšanja sada stižu do klijenata bez čekanja na izdanje u prodavnici aplikacija.
+- **Ažuriranja preko mreže (OTA).** Mnoge ispravke i poboljšanja sada stižu do klijenata bez čekanja na izdanje u prodavnici aplikacija.
 - **Brži ciklusi izdanja.** Jedna baza koda znači jedan plan, a promene stižu ranije.
 - **Bolja strategija testiranja.** Uložili smo u end-to-end testove, pa smo mogli da se krećemo brže i sigurnije.
 
