@@ -29,7 +29,11 @@ Postepeno usvajanje teže je nego što zvuči. Trebalo je mnogo alata da nativni
 
 Počeli smo sa tri grupe: veb, Android i iOS. Svaka funkcionalnost pravljena je tri puta, u tri tima, po tri rasporeda.
 
-Usput su ti silosi postali jedna grupa za inženjering korisničkog iskustva. Inženjeri su brzo savladavali nove jezike. U jednoj nedelji pisali smo Swift, Kotlin, TypeScript i React Native, a granica između „mobilnog” i „veb” programera je nestala. Ovo putovanje nas je zbližilo.
+Usput su ti silosi postali jedna grupa za inženjering korisničkog iskustva. Inženjeri su brzo savladavali nove jezike. U jednoj nedelji pisali smo Swift, Kotlin, TypeScript i React Native, a granica između „mobilnog” i „veb” programera je nestala.
+
+AI alati su tu napravili pravu razliku. Ubrzali su učenje nepoznatog jezika i baze koda i dali inženjerima samopouzdanje da isporučuju izmene izvan svoje zone komfora.
+
+Ovo putovanje nas je zbližilo.
 
 ## Brža isporuka
 

@@ -72,6 +72,22 @@ const sources: PostSource[] = [
     },
   },
   {
+    slug: "ssai-in-live-video-streaming",
+    date: "2025-09-20",
+    translations: {
+      en: {
+        title: "SSAI in live video streaming",
+        summary: "Looking back at Lumenalta, and at building a server-side ad insertion platform for live sports with MediaTailor, Go and real-time bidding.",
+        tags: ["Career", "Ad tech", "AWS"],
+      },
+      sr: {
+        title: "SSAI u živom video strimingu",
+        summary: "Osvrt na Lumenaltu i na izradu platforme za serversko umetanje reklama u sportske prenose uživo uz MediaTailor, Go i licitaciju u realnom vremenu.",
+        tags: ["Karijera", "Ad tech", "AWS"],
+      },
+    },
+  },
+  {
     slug: "lumenalta",
     date: "2024-04-09",
     translations: {

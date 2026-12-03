@@ -29,7 +29,11 @@ Gradual adoption is harder than it sounds. It took a lot of tooling to let nativ
 
 We started with three groups: web, Android and iOS. Every feature was built three times, by three teams, on three schedules.
 
-Along the way those silos became one experience engineering group. Engineers picked up new languages quickly. In any given week we wrote Swift, Kotlin, TypeScript and React Native, and the line between a "mobile developer" and a "web developer" faded. The journey brought us together.
+Along the way those silos became one experience engineering group. Engineers picked up new languages quickly. In any given week we wrote Swift, Kotlin, TypeScript and React Native, and the line between a "mobile developer" and a "web developer" faded.
+
+AI tools made a real difference here. They sped up learning an unfamiliar language and codebase, and gave engineers the confidence to ship changes outside their comfort zone.
+
+The journey brought us together.
 
 ## Shipping faster
 
