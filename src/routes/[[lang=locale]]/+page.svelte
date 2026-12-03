@@ -303,9 +303,8 @@
     text-decoration: none;
     letter-spacing: -.05em;
   }
-  .header-links { justify-self: end; display: flex; gap: 18px; }
-  .header-links a { text-decoration: none; }
-  .header-links span { margin-left: 5px; }
+  .header-links { justify-self: end; display: flex; align-items: center; gap: 18px; }
+  .header-links > a { min-height: 34px; display: inline-flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1; text-decoration: none; }
 
   main { padding: 0; }
   .about-row, .journal, .outside { margin: 16px 48px 0; }
@@ -476,7 +475,7 @@
   }
   @media (max-width: 420px) {
     .header-links { gap: 10px; }
-    .header-links span { display: none; }
+    .header-links > a :global(.glyph) { display: none; }
     .header-links :global(.controls) { gap: 6px; }
   }
   @media (prefers-reduced-motion: reduce) {
