@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { hub, places, type PlaceId } from "$lib/journey";
+  import { highlighted, hub, places, type PlaceId } from "$lib/journey";
 
   // The 3D globe is decorative: the list of places beside it carries the same information and controls it.
   let { focus = null }: { focus?: PlaceId | null } = $props();
@@ -8,7 +8,7 @@
   let host: HTMLDivElement;
   let ready = $state(false);
   let failed = $state(false);
-  let globe: { focusOn(id: PlaceId): void; setColors(colors: { ink: string; base: string }): void; dispose(): void } | undefined;
+  let globe: { focusOn(id: PlaceId): void; setColors(colors: { ink: string; base: string; accent: string }): void; dispose(): void } | undefined;
 
   $effect(() => {
     if (focus && ready) globe?.focusOn(focus);
@@ -17,7 +17,7 @@
   // Dark ink on a light disc in the light theme, bright ink on a dark disc in the dark theme.
   const colors = () => {
     const styles = getComputedStyle(host);
-    return { ink: styles.getPropertyValue("--ink").trim() || "#0b0b0b", base: styles.getPropertyValue("--surface-alt").trim() || "#ecebe6" };
+    return { ink: styles.getPropertyValue("--ink").trim() || "#0b0b0b", base: styles.getPropertyValue("--surface-alt").trim() || "#ecebe6", accent: styles.getPropertyValue("--go").trim() || "#0f8a54" };
   };
 
   onMount(() => {
@@ -35,7 +35,7 @@
       observer.disconnect();
       try {
         const { createGlobe } = await import("$lib/globe");
-        const created = await createGlobe(host, places, { reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, colors: colors(), hub });
+        const created = await createGlobe(host, places, { reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, colors: colors(), hub, highlighted });
         if (disposed) return created.dispose();
         globe = created;
         ready = true;

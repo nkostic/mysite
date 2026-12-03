@@ -3,8 +3,8 @@
 import * as THREE from "three";
 import type { Place, PlaceId } from "$lib/journey";
 
-export type GlobeColors = { ink: string; base: string };
-type Options = { reduced: boolean; colors: GlobeColors; hub: PlaceId };
+export type GlobeColors = { ink: string; base: string; accent: string };
+type Options = { reduced: boolean; colors: GlobeColors; hub: PlaceId; highlighted?: PlaceId[] };
 
 /** Position on a sphere, matching THREE.SphereGeometry UVs (equirectangular textures). */
 function toVector(lat: number, lon: number, radius = 1) {
@@ -107,6 +107,9 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
   // Every place connects to the hub with a thin arc, and a small dot travels along each.
   const hub = byId.get(options.hub)!;
   const arcMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.ink, transparent: true, opacity: 0.55, depthWrite: false }));
+  // Highlighted places get a slightly thicker arc and traveller in the accent colour.
+  const accentArcMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.accent, transparent: true, opacity: 0.95, depthWrite: false }));
+  const accentPointMaterial = keep(new THREE.MeshBasicMaterial({ color: options.colors.accent }));
   const travellers: { mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; speed: number; offset: number }[] = [];
   for (const [index, place] of places.entries()) {
     if (place.id === options.hub) continue;
@@ -115,9 +118,11 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
     const angle = start.angleTo(end);
     const middle = start.clone().add(end).normalize().multiplyScalar(1 + 0.02 + angle * 0.28);
     const curve = new THREE.QuadraticBezierCurve3(start, middle, end);
-    globe.add(new THREE.Mesh(keep(new THREE.TubeGeometry(curve, Math.max(16, Math.round(angle * 90)), angle > 0.3 ? 0.0028 : 0.0018, 6, false)), arcMaterial));
-    const mesh = new THREE.Mesh(dotGeometry, pointMaterial);
-    mesh.scale.setScalar(0.006);
+    const accent = options.highlighted?.includes(place.id) ?? false;
+    const thickness = (angle > 0.3 ? 0.0028 : 0.0018) * (accent ? 1.8 : 1);
+    globe.add(new THREE.Mesh(keep(new THREE.TubeGeometry(curve, Math.max(16, Math.round(angle * 90)), thickness, 6, false)), accent ? accentArcMaterial : arcMaterial));
+    const mesh = new THREE.Mesh(dotGeometry, accent ? accentPointMaterial : pointMaterial);
+    mesh.scale.setScalar(accent ? 0.009 : 0.006);
     globe.add(mesh);
     travellers.push({ mesh, curve, speed: angle > 0.3 ? 0.1 : 0.3, offset: index * 0.23 });
   }
@@ -210,6 +215,7 @@ export async function createGlobe(host: HTMLElement, places: Place[], options: O
     setColors(colors: GlobeColors) {
       baseMaterial.color.set(colors.base);
       for (const material of [inkMaterial, pointMaterial, ringMaterial, arcMaterial]) material.color.set(colors.ink);
+      for (const material of [accentArcMaterial, accentPointMaterial]) material.color.set(colors.accent);
       render(performance.now());
     },
     dispose() {

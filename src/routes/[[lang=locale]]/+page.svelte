@@ -5,7 +5,7 @@
   import RevealText from "$lib/RevealText.svelte";
   import { galleryImages } from "$lib/gallery.svelte";
   import JourneyGlobe from "$lib/JourneyGlobe.svelte";
-  import { formatCoordinate, hub, places, type PlaceId } from "$lib/journey";
+  import { formatCoordinate, highlighted, hub, places, regions, type PlaceId } from "$lib/journey";
   import LanguageSwitcher from "$lib/LanguageSwitcher.svelte";
   import PageHead from "$lib/PageHead.svelte";
   import { articleEntries, fetchBlueskyPosts, sortJournalEntries, type JournalEntry } from "$lib/bluesky";
@@ -134,18 +134,27 @@
     </div>
     <div class="journey-body">
       <div class="journey-globe"><JourneyGlobe focus={focusPlace} /></div>
-      <ol class="journey-places" aria-label={t.home.journeyPlacesLabel}>
-        {#each places as place}
-          {@const text = t.home.journeyPlaces[place.id]}
-          <li>
-            <button type="button" aria-pressed={focusPlace === place.id} onclick={() => (focusPlace = place.id)}>
-              <span class="dot" class:home={place.id === hub} aria-hidden="true"></span>
-              <span class="name">{text.name}<small>{text.note}</small></span>
-              <span class="coords">{formatCoordinate(place)}</span>
-            </button>
-          </li>
+      <div class="journey-places">
+        {#each [focusPlace ?? hub] as shown}
+          {@const place = places.find((item) => item.id === shown)}
+          {@const text = t.home.journeyPlaces[shown]}
+          <p class="place-detail" aria-live="polite"><span class="dot" class:home={shown === hub} class:accent={highlighted.includes(shown)} aria-hidden="true"></span><span class="name">{text.name}</span><span class="note">{text.note}</span>{#if place}<span class="coords">{formatCoordinate(place)}</span>{/if}</p>
         {/each}
-      </ol>
+        {#each regions as region}
+          <section class="region" aria-labelledby={`region-${region}`}>
+            <h3 id={`region-${region}`}>{t.home.journeyRegions[region]}</h3>
+            <ul>
+              {#each places.filter((place) => place.region === region) as place}
+                <li>
+                  <button type="button" aria-pressed={focusPlace === place.id} onclick={() => (focusPlace = place.id)}>
+                    <span class="dot" class:home={place.id === hub} class:accent={highlighted.includes(place.id)} aria-hidden="true"></span>{t.home.journeyPlaces[place.id].name}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/each}
+      </div>
     </div>
     <p class="journey-hint">{t.home.journeyHint}</p>
   </section>
@@ -360,17 +369,22 @@
   .journey-intro { margin: 0; max-width: 440px; color: var(--muted); font-size: 15px; line-height: 1.5; }
   .journey-body { display: grid; grid-template-columns: minmax(320px, 1.3fr) minmax(260px, .8fr); gap: 48px; align-items: center; }
   .journey-globe { min-width: 0; }
-  .journey-places .coords, .journey-hint { color: var(--muted); font: 500 10px/1.3 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; }
-  .journey-places { margin: 0; padding: 0; list-style: none; }
-  .journey-places li { border-top: 1px solid var(--line); }
-  .journey-places li:last-child { border-bottom: 1px solid var(--line); }
-  .journey-places button { width: 100%; min-height: 44px; padding: 10px 0; display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .journey-places .name { display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
-  .journey-places small { color: var(--muted); font-size: 11px; font-weight: 400; letter-spacing: 0; }
-  .journey-places .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; transition: transform .25s ease; }
+  .place-detail .coords, .journey-hint { color: var(--muted); font: 500 10px/1.3 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  .place-detail { margin: 0 0 22px; padding: 0 0 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; border-bottom: 2px solid; }
+  .place-detail .name { font-size: clamp(26px, 2.6vw, 38px); font-weight: 750; letter-spacing: -.045em; line-height: 1; }
+  .place-detail .note { color: var(--muted); font-size: 14px; }
+  .place-detail .coords { flex-basis: 100%; }
+  .place-detail .dot { align-self: center; }
+  .region + .region { margin-top: 16px; }
+  .region h3 { margin: 0 0 8px; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .14em; color: var(--muted); }
+  .region ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .region button { min-height: 32px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 650; letter-spacing: -.01em; cursor: pointer; transition: background .16s, color .16s, border-color .16s; }
+  .region button:hover { border-color: currentColor; }
+  .region button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+  .journey-places .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .journey-places .dot.home { background: transparent; border: 2px solid currentColor; }
-  .journey-places button:hover .name, .journey-places button[aria-pressed="true"] .name { text-decoration: underline; text-underline-offset: 4px; }
-  .journey-places button[aria-pressed="true"] .dot { transform: scale(1.6); }
+  .journey-places .dot.accent { background: var(--go); }
+  .region button[aria-pressed="true"] .dot.accent { background: var(--go); }
   .journey-hint { margin: 18px 0 0; text-align: center; }
 
   /* Outside: six photos, opening in the image viewer. */
