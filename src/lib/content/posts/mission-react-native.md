@@ -42,15 +42,9 @@ This is the same model the [Expo brownfield guide](https://docs.expo.dev/brownfi
 
 Release after release, more of each app moved to the shared packages. What stayed native was the frame: app start-up, navigation between the native and React Native worlds, and the platform integrations that only Swift and Kotlin can reach. The native apps were becoming thin shells around React Native.
 
-### The road ahead: Expo and EAS
-
-When I moved on, the next phase was already clear. Once the shells are thin enough, the model turns inside out. Instead of native apps hosting React Native, one [Expo](https://expo.dev/) app becomes the host for iOS, Android and the web, and the remaining Swift and Kotlin code moves into it as native modules.
-
-From there, [EAS](https://expo.dev/eas) (Expo Application Services) can run the whole delivery pipeline: EAS Build for cloud builds, EAS Update for over-the-air updates, EAS Submit for the app stores, and EAS Workflows to tie them together. I left before that phase began, and I'm excited to watch the team take it there.
-
 ## Why Expo
 
-Gradual adoption is harder than it sounds. It took a lot of tooling to let native and React Native code live side by side, ship together and be tested together. Adopting Expo gave us much of that tooling and a developer experience that made working across the stack a pleasure instead of a chore: a large set of well-maintained native modules and a clear way to write our own in Swift and Kotlin. It also set up the road ahead, since the same tools lead naturally to one Expo app.
+Gradual adoption is harder than it sounds. It took a lot of tooling to let native and React Native code live side by side, ship together and be tested together. Adopting Expo gave us much of that tooling and a developer experience that made working across the stack a pleasure instead of a chore: a large set of well-maintained native modules and a clear way to write our own in Swift and Kotlin.
 
 ## Three silos, one team
 
