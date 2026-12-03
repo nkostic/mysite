@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { android, apple, react } from "$lib/brand-icons";
+  import { android, apple, react, typescript } from "$lib/brand-icons";
 
   // The brownfield path from three codebases (web, iOS, Android) to shared React Native packages. Each stage
   // has a small drawing (decorative) next to its title and description (real text, read in order by assistive tech).
   type Stage = { title: string; text: string };
   let {
     label = "From three codebases to shared React Native",
-    native = "Platform code (web, Swift, Kotlin)",
+    native = "Platform code (TypeScript, Swift, Kotlin)",
     rn = "Shared React Native",
-    names = { web: "Web", android: "Android", ios: "iOS" },
+    names = { web: "TypeScript", android: "Android", ios: "iOS" },
     stages = [
       { title: "Three codebases", text: "A web app in TypeScript and React, an iOS app in Swift and an Android app in Kotlin, each built by its own team." },
       { title: "React Native first", text: "New features are built once as React Native packages, and existing screens are rebuilt one by one." },
@@ -28,12 +28,6 @@
   <path class={cls} {d} transform={`translate(${x} ${y}) scale(${size / 24})`} />
 {/snippet}
 
-{#snippet globe(x: number, y: number, size = 5)}
-  <g class="globe" transform={`translate(${x} ${y}) scale(${size / 24})`}>
-    <circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2c3 3 4.5 6.5 4.5 10S15 19 12 22M12 2C9 5 7.5 8.5 7.5 12S9 19 12 22" />
-  </g>
-{/snippet}
-
 {#snippet targets(mode: Mode)}
   <!-- web: a browser window -->
   <g class={`t-${mode}`}>
@@ -46,7 +40,7 @@
       {#if mode !== "native"}<rect class="fill" x={phone.x + 3} y={mode === "part" ? phone.y + phone.h - 15 : phone.y + 3} width={phone.w - 6} height={mode === "part" ? 12 : phone.h - 6} rx="2" />{/if}
     {/each}
   </g>
-  {@render globe(web.cx - 9, 91.2, 4.6)}<text class="t" x={web.cx - 3} y="95" >{names.web}</text>
+  {@render icon(typescript, web.cx - 15, 91.2, 4.6)}<text class="t" x={web.cx - 9} y="95">{names.web}</text>
   {@render icon(android, droid.cx - 11, 91.2, 4.6)}<text class="t" x={droid.cx - 5} y="95">{names.android}</text>
   {@render icon(apple, ios.cx - 6, 91, 4.6)}<text class="t" x={ios.cx} y="95">{names.ios}</text>
 {/snippet}
@@ -130,7 +124,6 @@
   .flow { fill: none; stroke: var(--muted); stroke-width: .6; stroke-dasharray: 1.4 1.2; }
   .mark { fill: var(--ink); }
   .react { fill: var(--go); }
-  .globe { fill: none; stroke: var(--ink); stroke-width: 2; }
   .t { font: 750 4px Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
   .t.s { font-size: 3.4px; }
 

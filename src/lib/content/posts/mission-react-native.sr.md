@@ -26,7 +26,7 @@ Nismo zaustavili svet da bismo prepisali aplikacije. Klijenti su ih koristili sv
 
 > Nikada nismo prestali da isporučujemo. React Native je rastao unutar aplikacija koje su naši klijenti već koristili.
 
-<MigrationPath label="Od tri baze koda do zajedničkog React Nativea" native="Kod platforme (veb, Swift, Kotlin)" rn="Zajednički React Native" names={{ web: "Veb", android: "Android", ios: "iOS" }} stages={[
+<MigrationPath label="Od tri baze koda do zajedničkog React Nativea" native="Kod platforme (TypeScript, Swift, Kotlin)" rn="Zajednički React Native" names={{ web: "TypeScript", android: "Android", ios: "iOS" }} stages={[
   { title: "Tri baze koda", text: "Veb aplikacija u TypeScriptu i Reactu, iOS aplikacija u Swiftu i Android aplikacija u Kotlinu, svaku gradi poseban tim." },
   { title: "Prvo React Native", text: "Nove funkcionalnosti nastaju jednom, kao React Native paketi, a postojeći ekrani se prepisuju jedan po jedan." },
   { title: "Isporuka kao zavisnosti", text: "Paketi stižu do veba preko npm-a, do Androida kao AAR preko Gradlea, a do iOS-a kao XCFramework preko Swift Package Managera. Svaka aplikacija nastavlja da se isporučuje." },
