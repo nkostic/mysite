@@ -40,6 +40,22 @@ const sources: PostSource[] = [
     },
   },
   {
+    slug: "mission-accomplished",
+    date: "2026-06-26",
+    translations: {
+      en: {
+        title: "Mission accomplished",
+        summary: "Eight months at Neo Financial: one codebase for web and mobile, one engineering team, and a new way of building software with AI models.",
+        tags: ["Career", "React Native", "AI"],
+      },
+      sr: {
+        title: "Misija ostvarena",
+        summary: "Osam meseci u Neo Financialu: jedna baza koda za veb i mobilne aplikacije, jedan inženjerski tim i nov način pravljenja softvera uz AI modele.",
+        tags: ["Karijera", "React Native", "AI"],
+      },
+    },
+  },
+  {
     slug: "neo",
     date: "2025-09-21",
     translations: {
