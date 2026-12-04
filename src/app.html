@@ -1,46 +1,53 @@
-<!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml" />
-		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-		<link rel="manifest" href="/site.webmanifest">
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta content="https://www.nenadkostic.com/profile.jpg" property="og:image" />
-		%svelte.head%
-		<!-- Global site tag (gtag.js) - Google Analytics -->
-		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-6457332-1"></script>
-		<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag(){dataLayer.push(arguments);}
-		gtag('js', new Date());
-
-		gtag('config', 'UA-6457332-1');
-		</script>
-
-		<!-- Amplitude Analytics -->
-		<script src="https://cdn.amplitude.com/script/62bdefc5508bfe6f83f6669574ca5af3.js"></script>
-		<script>
-		window.amplitude.add(window.sessionReplay.plugin({sampleRate: 1}));
-		window.amplitude.init('62bdefc5508bfe6f83f6669574ca5af3', {
-			"fetchRemoteConfig": true,
-			"autocapture": {
-				"attribution": true,
-				"fileDownloads": true,
-				"formInteractions": true,
-				"pageViews": true,
-				"sessions": true,
-				"elementInteractions": true,
-				"networkTracking": true,
-				"webVitals": true,
-				"frustrationInteractions": true
-			}
-		});
-		</script>
-	</head>
-	<body>
-		<div id="svelte">%svelte.body%</div>
-	</body>
+<!doctype html>
+<html lang="%lang%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#030405" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" />
+    <script>
+      document.documentElement.classList.add("js");
+      // Language: on a first visit, send readers whose browser prefers one of the site languages to that
+      // version of the page. A choice made in the language menu is remembered and always wins.
+      try {
+        var chosen = localStorage.getItem("lang");
+        var path = location.pathname;
+        var prefixed = /^\/(sr|sl|es|it|pt|de|ja)(\/|$)/.test(path);
+        if (!chosen && !prefixed && /^\/(about\/|journal\/([a-z0-9-]+\/)?|bluesky\/(privacy\/)?)?$/.test(path)) {
+          // Browser language -> site locale. Croatian, Bosnian and Montenegrin readers get Serbian.
+          var map = { sr: "sr", hr: "sr", bs: "sr", cnr: "sr", sl: "sl", es: "es", it: "it", pt: "pt", de: "de", ja: "ja" };
+          var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+          for (var i = 0; i < langs.length; i++) {
+            var base = String(langs[i]).toLowerCase().split("-")[0];
+            if (base === "en") break;
+            if (map[base]) { location.replace("/" + map[base] + path + location.search + location.hash); break; }
+          }
+        }
+      } catch (error) {}
+      // Theme: follow the browser's light or dark setting. The toggle overrides it for the current visit only.
+      try {
+        localStorage.removeItem("theme");
+        var saved = sessionStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+          var bg = saved === "dark" ? "#030405" : "#f5f4ef";
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.setAttribute("content", bg); meta.removeAttribute("media"); });
+        }
+      } catch (error) {}
+    </script>
+    <meta property="og:image" content="https://nenadkostic.com/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://nenadkostic.com/og.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
 </html>
